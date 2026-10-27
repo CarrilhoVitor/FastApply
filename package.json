@@ -1,0 +1,14 @@
+{
+  "name": "autoapply",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Core da candidatura automática: busca vagas nos ATS, LinkedIn e Gupy, adapta o currículo LaTeX à vaga e se candidata.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "buscar": "node vagas/vagas.mjs",
+    "candidatar": "node vagas/candidatar.mjs",
+    "camaleao": "node curriculo/camaleao.mjs"
+  }
+}
