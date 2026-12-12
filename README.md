@@ -40,7 +40,7 @@ O FastApply cuida da parte repetitiva de procurar emprego. Ele acha vagas remota
 |---|---|---|---|
 | [`frontend/`](frontend) | Portal de acompanhamento | React, TypeScript, Vite, Tailwind | Protótipo |
 | [`apply_automation/`](apply_automation) | Robô que busca vagas, adapta o currículo e envia | Node.js, LaTeX | Funciona pela linha de comando |
-| [`backend/`](backend) | API e MCP do FastApply | Go | Ainda não começou |
+| [`backend/`](backend) | API e MCP do FastApply | Go | Base da API pronta |
 
 A visão completa, com stacks, squads e roteiro, está em **[PRODUTO.md](PRODUTO.md)**.
 
@@ -66,6 +66,10 @@ Abra o endereço que aparecer no terminal (normalmente http://localhost:5173).
 
 As verificações de código estão em [Como contribuir](#verificações).
 
+### API
+
+Precisa do Go. Os comandos e a configuração estão em [`backend/README.md`](backend/README.md).
+
 ### Robô
 
 Ele precisa de mais coisas instaladas: navegador, compilador de LaTeX e um agente de código. O passo a passo está em [`apply_automation/README.md`](apply_automation/README.md).
@@ -89,7 +93,7 @@ O trabalho é dividido em 3 squads de 4 pessoas. As tarefas são [issues](https:
 
 ### Verificações
 
-Os comandos são os mesmos em `frontend/` e em `apply_automation/`. Rode `npm install` na pasta antes da primeira vez.
+Os comandos são os mesmos em `frontend/` e em `apply_automation/`. Os da API estão em [`backend/README.md`](backend/README.md#verificações). Rode `npm install` na pasta antes da primeira vez.
 
 | Comando | Faz |
 |---|---|
