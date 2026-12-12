@@ -134,9 +134,9 @@ Preencham com o usuário do GitHub.
 
 | Squad | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| **IA** | _a definir_ | _a definir_ | _a definir_ | _a definir_ |
+| **IA** | [@lucasmarujo](https://github.com/lucasmarujo) | [@AmrmDev](https://github.com/AmrmDev) | _a definir_ | _a definir_ |
 | **Backend** | _a definir_ | _a definir_ | _a definir_ | _a definir_ |
-| **Frontend** | _a definir_ | _a definir_ | _a definir_ | _a definir_ |
+| **Frontend** | [@willradoux](https://github.com/willradoux) | _a definir_ | _a definir_ | _a definir_ |
 
 ### Quando a tarefa cruza squads
 
