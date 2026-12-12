@@ -108,12 +108,12 @@ export function termoConhecido(termo, palavras) {
 export const VIGIADAS = ['mlops', 'kubernetes', 'k8s', 'kafka', 'java', 'scala', 'spark', 'hadoop', 'airflow', 'mlflow', 'kubeflow', 'vertex ai', 'sagemaker', 'terraform', 'ansible', 'gcp', 'google cloud', 'bigquery', 'snowflake', 'databricks', 'dbt', 'redis', 'elasticsearch', 'rabbitmq', 'graphql', 'grpc', 'pytorch', 'tensorflow', 'keras', 'scikit-learn', 'hugging face', 'langgraph', 'llamaindex', 'crewai', 'autogen', 'pinecone', 'weaviate', 'pgvector', 'vector database', 'fine-tuning', 'fine-tuned', 'rust', 'ruby', 'rails', 'php', 'laravel', 'angular', 'vue', 'svelte', 'flutter', 'swift', 'kotlin', 'elixir', 'c++', 'spring', 'dynamodb', 'cassandra', 'feature store', 'feature stores', 'chalk', 'a/b testing', 'recommendation system', 'recommendation systems', 'deep learning', 'nlp', 'senior', 'sênior', 'staff', 'principal', 'architect', 'arquiteto', 'tech lead', 'team lead', 'head of', 'manager', 'gerente']
 
 function escaparRegex(texto) {
-  return texto.replace(/[.*+?^$()|[\]\\/{}]/g, (c) => '\\' + c)
+  return texto.replace(/[.*+?^$()|[\]\\/{}]/g, (c) => `\\${c}`)
 }
 
 function apareceComoPalavra(frase, texto) {
   const padrao = escaparRegex(frase).replace(/\s+/g, '\\s+')
-  return new RegExp('(^|[^a-z0-9#+])' + padrao + '($|[^a-z0-9#+])', 'i').test(texto)
+  return new RegExp(`(^|[^a-z0-9#+])${padrao}($|[^a-z0-9#+])`, 'i').test(texto)
 }
 
 export function vigiadasInventadas(tex, corpusNormalizado) {
@@ -303,11 +303,11 @@ FORMATO: responda SÓ com o arquivo .tex completo, começando em \\input{preambl
 }
 
 export function extrairTex(saida) {
-  let texto = String(saida ?? '').replace(/^\s*```(?:latex|tex)?\s*\n/i, '').replace(/\n```\s*$/, '')
+  const texto = String(saida ?? '').replace(/^\s*```(?:latex|tex)?\s*\n/i, '').replace(/\n```\s*$/, '')
   const inicio = texto.search(/(%[^\n]*\n\s*)*\\input\{preamble\}/)
   const fim = texto.lastIndexOf('\\end{document}')
   if (inicio < 0 || fim < 0) return null
-  return texto.slice(inicio, fim + '\\end{document}'.length).trim() + '\n'
+  return `${texto.slice(inicio, fim + '\\end{document}'.length).trim()}\n`
 }
 
 function chamarClaude(prompt) {
@@ -359,14 +359,15 @@ export function compilar(tex, destinoPdf) {
   }
 }
 
-let paginasBaseCache = {}
+const paginasBaseCache = {}
 function paginasDoBase(idioma) {
   if (paginasBaseCache[idioma]) return paginasBaseCache[idioma]
   const tex = readFileSync(join(PASTA, 'base', idioma === 'pt' ? 'resume-ptbr.tex' : 'resume-en.tex'), 'utf8')
   const destino = join(SAIDA, '_base', `${idioma}.pdf`)
   const r = compilar(tex, destino)
   if (!r.ok) throw new Error(`o currículo base não compila: ${r.erro}`)
-  return (paginasBaseCache[idioma] = r.paginas)
+  paginasBaseCache[idioma] = r.paginas
+  return r.paginas
 }
 
 // ---------- Comandos ----------
@@ -483,7 +484,7 @@ if (executadoDiretamente()) {
       const nome = nomeSeguro(`teste-${opcao('--titulo') ?? 'vaga'}`)
       const pasta = join('/tmp', 'camaleao-teste', nome)
       const vagaPronta = { vaga: { titulo: opcao('--titulo') ?? '', empresa: opcao('--empresa') ?? 'Teste' }, descricao: readFileSync(alvo, 'utf8') }
-      imprimir(await gerar(nome, { forcar: true, vagaPronta, alvo: { tex: join(pasta, 'resume.tex'), pdf: join(pasta, NOME_PDF) } }))
+      imprimir(await gerar(nome, { forcar: true, vagaPronta, alvo: { tex: join(pasta, 'resume.tex'), pdf: join(pasta, NOME_PDF), pasta } }))
     }
     else if (comando === 'fila') imprimir(await processarFila(Number(resto[resto.indexOf('--paralelo') + 1]) || (alvo === '--paralelo' ? Number(resto[0]) : 3) || 3))
     else if (comando === 'pdf' && alvo) { const { pdf } = caminhos(alvo); if (existsSync(pdf)) console.log(pdf); else process.exitCode = 1 }

@@ -334,6 +334,10 @@ function telefoneNacional(telefone) {
 
 // Resposta para um campo: primeiro as `respostas` da vaga (chave = rótulo ou trecho dele), depois o perfil
 // (respostas.json). Sem resposta conhecida: null (nunca inventa). Salário e anos de experiência só pelas respostas.
+/**
+ * @param {any} campo
+ * @param {{ respostas?: Record<string, any>, perfil?: Record<string, any> }} opcoes
+ */
 export function resolverResposta(campo, { respostas = {}, perfil = {} } = {}) {
   const rotulo = limparRotulo(campo.rotulo)
   const chaveRotulo = normal(rotulo)
@@ -588,7 +592,7 @@ const SCRIPT_OPCAO = `/*sb:opcao*/(() => { const o = [...document.querySelectorA
 // intermediários o loop relê a tela depois, então vale como resposta vazia; o clique final (`final: true`) segue estrito.
 const RESPOSTA_PERDIDA = /os error 11|Resource temporarily unavailable/i
 
-function navPadrao(args, { entrada, tolerante = false, tempo = 60000, final = false } = {}) {
+function navPadrao(args, { entrada = undefined, tolerante = false, tempo = 60000, final = false } = {}) {
   try {
     const saida = execFileSync(NAV, [SERVICO, '--json', ...args], { input: entrada, encoding: 'utf8', timeout: tempo, maxBuffer: 32 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
     const dados = JSON.parse(saida.trim().split('\n').pop())
@@ -649,7 +653,7 @@ function perfilPadrao() {
 
 // Candidatura simplificada pelo navegador logado. Resultados: enviada | captcha | erro-campos | desconhecido |
 // seco | recusada (empresa bloqueada, teto, duplicada, sem login, vaga fechada) | externa (candidatura no site da empresa).
-export async function enviar(vaga, { respostas = {}, curriculoPdf, perfil, seco = false, teto = TETO_DIA, nav = navPadrao, dormir = dormirPadrao, bloqueadas = lerBloqueadas() } = {}) {
+export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, perfil = undefined, seco = false, teto = TETO_DIA, nav = navPadrao, dormir = dormirPadrao, bloqueadas = lerBloqueadas() } = {}) {
   const alvo = resolverVaga(vaga)
   const screenshots = []
   const avaliar = (script) => nav(['eval', '--stdin'], { entrada: script })?.result
@@ -737,7 +741,7 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf, perfil, seco 
       nav(['upload', '[data-sb-upload="1"]', curriculoPdf], { tempo: 90000, tolerante: true })
       await dormir(5000)
       let depois = avaliar(SCRIPT_PASSO) ?? {}
-      if (depois.curriculo?.selecionado !== basename(curriculoPdf) && (avaliar(SCRIPT_PREPARAR_UPLOAD) ?? {}).input) {
+      if (depois.curriculo?.selecionado !== basename(curriculoPdf) && avaliar(SCRIPT_PREPARAR_UPLOAD)?.input) {
         nav(['upload', '[data-sb-upload="1"]', curriculoPdf], { tempo: 90000, tolerante: true })
         await dormir(5000)
         depois = avaliar(SCRIPT_PASSO) ?? {}
@@ -848,6 +852,7 @@ async function preencher(campo, valor, { nav, avaliar, dormir }) {
 
 // ---------- CLI ----------
 
+/** @param {string[]} argumentos */
 async function principal([comando, alvo, ...resto]) {
   const opcao = (nomeOpcao, padrao) => {
     const todos = [alvo, ...resto]

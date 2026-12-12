@@ -64,6 +64,8 @@ Abra o endereço que aparecer no terminal (normalmente http://localhost:5173).
 | `npm test` | Roda os testes |
 | `npm run build` | Confere os tipos e gera a versão final em `dist/` |
 
+As verificações de código estão em [Como contribuir](#verificações).
+
 ### Robô
 
 Ele precisa de mais coisas instaladas: navegador, compilador de LaTeX e um agente de código. O passo a passo está em [`apply_automation/README.md`](apply_automation/README.md).
@@ -82,8 +84,22 @@ O trabalho é dividido em 3 squads de 4 pessoas. As tarefas são [issues](https:
 | **Frontend** | `squad: frontend` | Portal |
 
 1. Pegue uma issue do seu squad e coloque seu nome nela.
-2. Faça a mudança e rode `npm test` na pasta em que mexeu.
+2. Faça a mudança e rode as [verificações](#verificações) na pasta em que mexeu.
 3. Faça push direto na `main`, se for contribuidor, ou abra um PR com a label do squad e espere **2 aprovações**. Isso é um combinado do time: o GitHub não bloqueia.
+
+### Verificações
+
+Os comandos são os mesmos em `frontend/` e em `apply_automation/`. Rode `npm install` na pasta antes da primeira vez.
+
+| Comando | Faz |
+|---|---|
+| `npm run lint` | Procura erros comuns |
+| `npm run format` | Arruma o estilo do código |
+| `npm run format:check` | Confere o estilo, sem mudar nada |
+| `npm run typecheck` | Confere os tipos |
+| `npm test` | Roda os testes |
+
+O lint e o format usam o [Biome](https://biomejs.dev/). As regras dos dois projetos ficam em [`biome.jsonc`](biome.jsonc), com o motivo de cada exceção.
 
 O passo a passo completo está em [Fluxo de trabalho](PRODUTO.md#fluxo-de-trabalho).
 

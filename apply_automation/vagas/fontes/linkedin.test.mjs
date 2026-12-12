@@ -130,6 +130,7 @@ test('urlDaBusca pede remoto, Easy Apply e a janela de dias em segundos', () => 
 
 // ---------- buscar (fetch falso) ----------
 
+/** @returns {any} */
 function fetchFalso(rotas, chamadas = []) {
   return async (url) => {
     chamadas.push(url)
@@ -242,6 +243,7 @@ test('resolverResposta usa o perfil e as respostas, e nunca inventa salário nem
 // ---------- enviar (navegador falso) ----------
 
 // Simula o navegador: cada eval é reconhecido pelo comentário /*sb:...*/ do script.
+/** @param {{ empresas?: string[], botoes?: Record<string, string | boolean | null>, passos?: any[], depoisEnviar?: any }} opcoes */
 function navFalso({ empresas = ['Acme'], botoes = { easy: '[data-sb-easy="1"]' }, passos = [], depoisEnviar = { modal: true, confirmada: true, botoes: {} } } = {}) {
   const log = []
   let iEmpresa = 0

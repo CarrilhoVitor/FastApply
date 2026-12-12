@@ -62,11 +62,12 @@ export function identificar(entrada) {
   const id = texto.match(/^(ashby|greenhouse|lever):([^:]+):(.+)$/)
   if (id) return { ats: id[1], slug: id[2], jobId: id[3], id: texto }
   const ats = atsDaUrl(texto)
-  let m
-  if (ats === 'ashby' && (m = texto.match(/ashbyhq\.com\/([^/?#]+)\/([0-9a-f-]{36})/i))) return { ats, slug: m[1], jobId: m[2], id: `ashby:${m[1]}:${m[2]}`, url: texto }
-  if (ats === 'lever' && (m = texto.match(/lever\.co\/([^/?#]+)\/([0-9a-f-]{36})/i))) return { ats, slug: m[1], jobId: m[2], id: `lever:${m[1]}:${m[2]}`, url: texto }
+  const ashby = ats === 'ashby' && texto.match(/ashbyhq\.com\/([^/?#]+)\/([0-9a-f-]{36})/i)
+  if (ashby) return { ats, slug: ashby[1], jobId: ashby[2], id: `ashby:${ashby[1]}:${ashby[2]}`, url: texto }
+  const lever = ats === 'lever' && texto.match(/lever\.co\/([^/?#]+)\/([0-9a-f-]{36})/i)
+  if (lever) return { ats, slug: lever[1], jobId: lever[2], id: `lever:${lever[1]}:${lever[2]}`, url: texto }
   if (ats === 'greenhouse') {
-    m = texto.match(/greenhouse\.io\/(?:embed\/job_app\?for=([^&]+)&token=(\d+)|([^/?#]+)\/jobs\/(\d+))/i)
+    const m = texto.match(/greenhouse\.io\/(?:embed\/job_app\?for=([^&]+)&token=(\d+)|([^/?#]+)\/jobs\/(\d+))/i)
     if (m) {
       const slug = m[1] ?? m[3]
       const jobId = m[2] ?? m[4]
@@ -77,7 +78,7 @@ export function identificar(entrada) {
 }
 
 // O formulário certo de cada ATS. Greenhouse com site próprio (absolute_url fora do greenhouse.io) usa o embed.
-export function urlDoFormulario({ ats, slug, jobId, url, absoluteUrl }) {
+export function urlDoFormulario({ ats, slug, jobId, url = undefined, absoluteUrl = undefined }) {
   if (ats === 'ashby') return `https://jobs.ashbyhq.com/${slug}/${jobId}/application`
   if (ats === 'lever') {
     const host = String(url ?? '').match(/https:\/\/(jobs(?:\.eu)?\.lever\.co)/i)?.[1] ?? 'jobs.lever.co'
@@ -251,7 +252,7 @@ export function juntarGreenhouse(campos, vaga) {
     const junto = { ...campo, obrigatorio: Boolean(pergunta.required) || campo.obrigatorio }
     if (pergunta.principal && pergunta.label) junto.rotulo = limparRotulo(pergunta.label)
     const valores = (pergunta.campo.values ?? []).map((v) => String(v.label).trim())
-    if (valores.length && (!junto.opcoes || !junto.opcoes.length)) junto.opcoes = valores
+    if (valores.length && (!junto.opcoes?.length)) junto.opcoes = valores
     const descricao = textoPlano(pergunta.description)
     if (descricao && !junto.descricao) junto.descricao = descricao.slice(0, 600)
     return junto
@@ -561,7 +562,7 @@ const OPCOES_ABERTAS = String.raw`(() => {
 
 // ---------- Navegador ----------
 
-function nav(args, { entrada, json = true, tolerante = false, tempo = 60000 } = {}) {
+function nav(args, { entrada = undefined, json = true, tolerante = false, tempo = 60000 } = {}) {
   try {
     const saida = execFileSync(NAV, [SERVICO, ...(json ? ['--json'] : []), ...args], { input: entrada, encoding: 'utf8', timeout: tempo, maxBuffer: 32 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
     if (!json) return saida
@@ -901,7 +902,7 @@ export function curriculoParaEnvio(vaga, perfil = {}, { camaleao = curriculoDaVa
 
 // Envio por uma fonte plugável: bloqueio e trava de duplicada aqui, o resto (navegador, teto diário, 2ª checagem da
 // empresa na tela) na própria fonte. Registra o resultado em envios.json (fora seco e recusada).
-export async function enviarPorFonte(fonte, vaga, { respostas = {}, perfil = {}, seco = false, bloqueadas = [], envios = {}, registrar = () => {}, camaleao, descricao } = {}) {
+export async function enviarPorFonte(fonte, vaga, { respostas = {}, perfil = {}, seco = false, bloqueadas = [], envios = {}, registrar = (..._registro) => {}, camaleao = undefined, descricao = undefined } = {}) {
   const id = vaga.id
   const base = { id, fonte: fonte.nome }
   const barrada = bloqueioDaVaga(vaga, bloqueadas)
@@ -1020,7 +1021,7 @@ export function avisar(texto) {
   }
 }
 
-const TOKEN_CAPTCHA = String.raw`(() => [...document.querySelectorAll('textarea[name="h-captcha-response"], textarea[name="g-recaptcha-response"], input[name="cf-turnstile-response"]')].some((el) => el.value && el.value.length > 20))()`
+const TOKEN_CAPTCHA = `(() => [...document.querySelectorAll('textarea[name="h-captcha-response"], textarea[name="g-recaptcha-response"], input[name="cf-turnstile-response"]')].some((el) => el.value && el.value.length > 20))()`
 
 // Espera a pessoa resolver o captcha na tela: confirma o envio (texto ou URL de confirmação) ou desiste no tempo.
 // Se o captcha foi resolvido mas a página não saiu do formulário, clica de novo em enviar (uma vez a cada 20 s).
@@ -1067,6 +1068,7 @@ function conferir(id, estado) {
   return { id, ...atualizarEnvios(id, { estado: estado === 'enviada' ? 'enviada' : 'conferida-nao-enviada', conferidoPorPessoa: true }) }
 }
 
+/** @param {string[]} argumentos */
 async function principal([comando, alvo, ...resto]) {
   if (comando === 'formulario' && alvo) return formulario(alvo)
   if (comando === 'rascunho' && alvo) return rascunho(alvo)

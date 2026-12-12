@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { separarTelefone, acharVaga, atsDaUrl, classificar, classificarResultado, escolherOpcao, gravarAtomico, identificar, juntarAshby, juntarGreenhouse, limparRotulo, podeEnviar, politicaIa, registrarEnvio, sugerirRespostas, urlDoFormulario, validarRespostas } from './candidatar.mjs'
 
 test('identifica a vaga pelo id ou pela URL de cada ATS', () => {
@@ -110,7 +111,7 @@ test('valida as respostas antes de abrir o navegador', () => {
   assert.deepEqual(ruim.faltando.map((f) => f.chave), ['nome'])
   assert.deepEqual(ruim.invalidas.map((f) => f.chave), ['visto', 'stack', 'cv'])
   assert.deepEqual(ruim.desconhecidas, ['extra'])
-  const bom = validarRespostas(campos, { nome: 'Lucas', visto: 'No', stack: ['Python'], cv: new URL(import.meta.url).pathname })
+  const bom = validarRespostas(campos, { nome: 'Lucas', visto: 'No', stack: ['Python'], cv: fileURLToPath(import.meta.url) })
   assert.equal(bom.ok, true)
 })
 
@@ -185,7 +186,7 @@ test('separa o telefone do Ashby do consentimento do WhatsApp', () => {
 test('curriculoDaVaga: usa o camaleão quando o PDF da vaga existe', async () => {
   const { curriculoDaVaga } = await import('./candidatar.mjs')
   const id = 'ashby:acme:123e4567-e89b-12d3-a456-426614174000'
-  assert.match(curriculoDaVaga(id, () => true), /ashby-acme-123e4567-e89b-12d3-a456-426614174000\/Lucas_Marujo_Resume\.pdf$/)
+  assert.match(curriculoDaVaga(id, () => true), /ashby-acme-123e4567-e89b-12d3-a456-426614174000[\\/]Lucas_Marujo_Resume\.pdf$/)
   assert.equal(curriculoDaVaga(id, () => false), null)
 })
 
@@ -193,6 +194,10 @@ test('curriculoDaVaga: usa o camaleão quando o PDF da vaga existe', async () =>
 
 const cand = await import('./candidatar.mjs')
 
+/**
+ * @param {string} nome
+ * @param {any} resultado
+ */
 function fonteFalsa(nome, resultado = { resultado: 'enviada', detalhes: {}, screenshots: ['a.png'] }) {
   const chamadas = []
   return {

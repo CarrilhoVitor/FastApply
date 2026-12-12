@@ -161,7 +161,7 @@ async function jsonDaRede(url) {
 }
 
 // A API devolve as vagas da mais nova para a mais antiga: pagina até sair da janela de `dias`.
-export async function buscar({ dias = 3, limite, termos = TERMOS, agora = Date.now(), bloqueadas = lerBloqueadas(), buscarJson = jsonDaRede } = {}) {
+export async function buscar({ dias = 3, limite = undefined, termos = TERMOS, agora = Date.now(), bloqueadas = lerBloqueadas(), buscarJson = jsonDaRede } = {}) {
   const corte = agora - dias * 24 * 60 * 60 * 1000
   const itens = []
   for (const termo of termos) {
@@ -197,7 +197,7 @@ export function escolherOpcao(opcoes, valor) {
   alvo = SINONIMOS[alvo] ?? alvo
   if (!alvo) return null
   const norm = lista.map(normalizarTexto)
-  let i = norm.findIndex((o) => o === alvo)
+  let i = norm.indexOf(alvo)
   if (i < 0) i = norm.findIndex((o) => o.startsWith(`${alvo} `) || o.startsWith(alvo))
   if (i < 0 && alvo.length >= 4) i = norm.findIndex((o) => o.includes(alvo) || (o.length >= 4 && alvo.includes(o)))
   return i >= 0 ? lista[i] : null
@@ -401,7 +401,7 @@ const LEITURA = String.raw`(() => {
 
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
-function nav(args, { entrada, tolerante = false, tempo = 60000 } = {}) {
+function nav(args, { entrada = undefined, tolerante = false, tempo = 60000 } = {}) {
   try {
     const saida = execFileSync(NAV, [SERVICO, '--json', ...args], { input: entrada, encoding: 'utf8', timeout: tempo, maxBuffer: 32 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
     const dados = JSON.parse(saida.trim().split('\n').pop())

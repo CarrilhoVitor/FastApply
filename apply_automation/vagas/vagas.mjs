@@ -97,7 +97,7 @@ export function anosPedidos(texto) {
 export function trechoDeRequisitos(texto) {
   const plano = String(texto ?? '')
   const inicio = plano.search(/requirements|qualifications|what you(?:'|’)ll (?:need|bring)|you (?:have|bring|are)|about you|what we(?:'|’)re looking for|must[- ]haves?|skills|experience with/i)
-  return plano.slice(inicio >= 0 ? inicio : 0, (inicio >= 0 ? inicio : 0) + TRECHO_MAX)
+  return plano.slice(Math.max(inicio , 0), (Math.max(inicio , 0)) + TRECHO_MAX)
 }
 
 function comResumo(vaga) {
@@ -299,7 +299,8 @@ async function lerQuadro(ats, slug, { leve = false } = {}) {
 const VEZ = {}
 async function naVez(chave, limite, tarefa) {
   if (!Number.isFinite(limite)) return tarefa()
-  const fila = (VEZ[chave] ??= { ativos: 0, espera: [] })
+  VEZ[chave] ??= { ativos: 0, espera: [] }
+  const fila = VEZ[chave]
   if (fila.ativos < limite) fila.ativos++
   else await new Promise((ok) => fila.espera.push(ok))
   try {
@@ -363,7 +364,11 @@ export function filtrar(vagas, { vistas = {}, dias = 3, agora = Date.now(), porE
   }
   const ordenadas = [...unicas.values()].sort((a, b) => ORDEM[a.regiao] - ORDEM[b.regiao] || Date.parse(b.publicada) - Date.parse(a.publicada))
   const porSlug = {}
-  return ordenadas.filter((vaga) => (porSlug[chaveEmpresa(vaga)] = (porSlug[chaveEmpresa(vaga)] ?? 0) + 1) <= porEmpresa)
+  return ordenadas.filter((vaga) => {
+    const slug = chaveEmpresa(vaga)
+    porSlug[slug] = (porSlug[slug] ?? 0) + 1
+    return porSlug[slug] <= porEmpresa
+  })
 }
 
 // Empresas citadas num texto (threads "Ask HN: Who is hiring?", busca Exa) com link de um dos ATS.
@@ -569,7 +574,9 @@ async function empresasDaYc(ats = ATS_TODOS) {
 }
 
 function contar(lista) {
-  return lista.reduce((total, chave) => ({ ...total, [chave]: (total[chave] ?? 0) + 1 }), {})
+  const total = {}
+  for (const chave of lista) total[chave] = (total[chave] ?? 0) + 1
+  return total
 }
 
 // Fontes plugáveis: cada fontes/<nome>.mjs (fora comum.mjs e testes) exporta nome, buscar, serve, enviar e
@@ -732,6 +739,7 @@ function fila(diasAtras) {
   return montarFila(dias, ler('vistas.json', {}), ler('envios.json', {}))
 }
 
+/** @param {string[]} argumentos */
 async function principal([comando, ...resto]) {
   const opcao = (nome, padrao) => {
     const i = resto.indexOf(`--${nome}`)

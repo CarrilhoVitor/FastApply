@@ -59,7 +59,7 @@ export function secao(id, vaga, respostas, rotulos = {}) {
       if (texto) linhas.push(`- *${rotulos[k] || k}:* ${texto}`)
     }
   }
-  return linhas.join('\n') + '\n\n'
+  return `${linhas.join('\n')}\n\n`
 }
 
 export function adiar(id, respostas, data = hoje(), rotulos = {}) {

@@ -22,8 +22,9 @@ Núcleo da candidatura automática, extraído do Second Brain em 2026-10-27. Só
 Requisitos: Node 22+, [agent-browser](https://github.com/vercel-labs/agent-browser) + Chromium, [Tectonic](https://tectonic-typesetting.github.io/) e um agente de código no PATH (`claude` por padrão).
 
 ```sh
+npm install             # ferramentas de desenvolvimento
 cp .env.example .env    # ajuste os caminhos
-npm test                # 93 testes; os 14 do camaleão rodam quando houver dados/curriculos
+npm test                # 107 testes; os 14 do camaleão só rodam quando houver dados/curriculos
 node vagas/vagas.mjs buscar --dias 3 --limite 20
 node vagas/candidatar.mjs envios
 ```
