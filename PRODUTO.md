@@ -18,7 +18,7 @@ O que é o FastApply, com o que ele é feito e quem cuida de cada parte.
 
 Procurar emprego virou trabalho repetitivo: achar a vaga, ajustar o currículo, preencher o mesmo formulário e anotar tudo numa planilha.
 
-O FastApply faz essa parte. Ele **acha vagas, adapta o currículo para cada uma, envia a candidatura e mostra o andamento num portal**. A pessoa fica com o que só ela pode fazer: conversar, se preparar e escolher.
+O FastApply faz essa parte. Ele **acha vagas, adapta o currículo para cada uma, envia a candidatura, fala com o recrutador e mostra o andamento num portal**. A pessoa fica com o que só ela pode fazer: conversar, se preparar e escolher.
 
 **Para quem é:** 🟡 pessoas de tecnologia no Brasil que procuram vaga remota, aqui ou fora.
 
@@ -38,9 +38,10 @@ flowchart LR
   A[Buscar vagas] --> B[Dar nota de aderência]
   B --> C[Adaptar o currículo]
   C --> D[Enviar a candidatura]
-  D --> E[Acompanhar no portal]
-  E --> F[Aprender com as respostas]
-  F -.-> B
+  D --> E[Falar com o recrutador]
+  E --> F[Acompanhar no portal]
+  F --> G[Aprender com as respostas]
+  G -.-> B
 ```
 
 | Parte | O que entrega | Hoje |
@@ -48,12 +49,34 @@ flowchart LR
 | **Busca** | Vagas do LinkedIn, da Gupy e de sites de carreira (Ashby, Greenhouse, Lever e outros) | Funciona na linha de comando |
 | **Currículo camaleão** | Um PDF por vaga, gerado do currículo em LaTeX e conferido contra os fatos | Funciona na linha de comando |
 | **Candidatura** | Formulário preenchido e enviado, sem envio repetido | Funciona na linha de comando, em parte das plataformas |
+| **Contato com o recrutador** | Mensagem ou e-mail sobre a vaga, com o currículo camaleão em PDF | Não começou |
 | **Portal** | Candidaturas, fila do robô, agenda, análises e nota de ATS | Protótipo com dados de exemplo |
 | **Mentor** | Gaps do currículo e o que estudar primeiro | Simulado, com respostas prontas |
 | **API** | Contas, dados e a ligação entre portal e robô | Não começou |
 | **MCP** | FastApply dentro de assistentes de IA | Não começou |
 
 > **ATS** é o sistema que as empresas usam para receber e filtrar currículos.
+
+### Contato com o recrutador
+
+Só preencher o formulário deixa a pessoa no meio de centenas de currículos. Por isso, a automação também **manda uma mensagem ou um e-mail para o recrutador da vaga**.
+
+Todo contato leva:
+
+- **Muito interesse na vaga:** cita o cargo e a empresa e diz por que a pessoa quer aquela vaga.
+- **Por que ela combina:** um ou dois pontos do currículo que respondem ao que a vaga pede.
+- **O currículo camaleão em PDF:** em anexo, o mesmo que foi feito para aquela vaga.
+
+🟡 Regras propostas:
+
+| Regra | Por quê |
+|---|---|
+| Um contato por vaga, sem repetir | Insistir parece spam e queima a pessoa |
+| Texto próprio para cada vaga | Mensagem copiada não mostra interesse |
+| Só o que está no currículo da pessoa | O recrutador vai perguntar na entrevista |
+| Teto diário de mensagens | Protege a conta e o e-mail da pessoa |
+| Tudo registrado no portal | A pessoa sabe o que foi dito em nome dela |
+| Sem recrutador identificado, sem contato | Melhor não enviar do que enviar para a pessoa errada |
 
 ## Stacks
 
@@ -80,6 +103,7 @@ flowchart TB
   API --> DB[(Banco de dados)]
   API <--> R[Robô<br/>Node.js]
   R --> V[LinkedIn, Gupy e sites de carreira]
+  R --> M[Recrutador<br/>e-mail ou mensagem]
 ```
 
 Este é o desenho alvo. Hoje o portal e o robô ainda não conversam.
@@ -124,7 +148,7 @@ São **3 squads com 4 pessoas cada**, 12 no total. Cada squad tem uma label no G
 
 | Squad | Cuida de |
 |---|---|
-| **IA** | Busca e nota das vagas, currículo camaleão, robô de candidatura, Mentor e a definição das ferramentas do MCP (o que cada uma faz e como é descrita para o assistente) |
+| **IA** | Busca e nota das vagas, currículo camaleão, robô de candidatura, contato com o recrutador, Mentor e a definição das ferramentas do MCP (o que cada uma faz e como é descrita para o assistente) |
 | **Backend** | API, contas e permissões, banco de dados, fila de tarefas e a construção do servidor MCP |
 | **Frontend** | Portal, componentes, acessibilidade, estados de erro e de espera, e a troca dos dados de exemplo pela API |
 
@@ -177,21 +201,64 @@ flowchart LR
 4. **Faça e teste.** Rode os testes da pasta em que mexeu.
 5. **Entregue.** Push direto na `main` ou PR com a label do squad e 2 aprovações. Escreva `Closes #12` (com o número da issue) no commit ou no PR para ela fechar sozinha.
 
-### O que uma boa issue tem
+### Modelo do card
 
-```md
-## Problema
-O que está ruim ou faltando, e para quem.
+Ao [abrir uma issue](https://github.com/lucasmarujo/FastApply/issues/new/choose), escolha **Tarefa**. O formulário já vem com estes campos:
 
-## Resultado esperado
-Como vai ficar quando estiver pronto.
+| Campo | O que responde |
+|---|---|
+| **Título** | `[Área] Verbo + resultado` |
+| **Squad, tipo, prioridade e tamanho** | Quem faz, o que é, qual a urgência e quanto trabalho dá |
+| **Contexto** | Qual é o problema e por que resolver agora |
+| **Objetivo** | Quem quer, o que quer e para quê |
+| **Escopo** | O que entra e o que **não** entra |
+| **Critérios de aceite** | O que precisa ser verdade para aceitar a entrega |
+| **Notas técnicas e dependências** | Contratos, arquivos e o que trava ou destrava |
+| **Definição de pronto** | O que vale para toda tarefa: testes, documentação e segurança |
 
-## Pronto quando
-- [ ] Um critério que dá para conferir
-- [ ] Testes cobrindo a mudança
-```
+**Critério de aceite bom dá para testar com sim ou não.** Use "dado, quando, então":
 
-Se não cabe em poucos dias, quebre em issues menores.
+| Evite | Prefira |
+|---|---|
+| A busca tem que ser rápida | Dado 1.000 candidaturas, quando a pessoa busca, então a lista aparece em até 1 segundo |
+| Tratar erros | Dado que a API caiu, quando a tela abre, então aparece um aviso e o botão "Tentar de novo" |
+
+O card só vai para **Pronta** com os critérios de aceite escritos. Só vai para **Concluída** com todos marcados.
+
+<details>
+<summary><strong>Ver um card preenchido</strong></summary>
+
+<br />
+
+**[Robô] Enviar e-mail ao recrutador com o currículo camaleão**
+
+`squad: IA` · Funcionalidade · P1 · M
+
+**Contexto**
+
+Hoje a automação só preenche o formulário. A pessoa fica no meio de muitos currículos e o recrutador não sabe do interesse dela.
+
+**Objetivo**
+
+**Como** pessoa candidata, **quero** que o recrutador receba um e-mail sobre a vaga, **para** aumentar a chance de uma conversa.
+
+**Escopo**
+
+- **Entra:** escrever o texto, anexar o PDF, enviar e registrar o envio.
+- **Não entra:** mensagem pelo LinkedIn e resposta automática ao recrutador.
+
+**Critérios de aceite**
+
+- [ ] **Caminho feliz:** dado que a candidatura foi enviada e o e-mail do recrutador é conhecido, quando o robô faz o contato, então o e-mail cita o cargo e a empresa e leva o currículo camaleão daquela vaga em PDF.
+- [ ] **Sem repetir:** dado que o recrutador já recebeu um e-mail sobre a vaga, quando o robô roda de novo, então nada é enviado.
+- [ ] **Sem contato:** dado que não há e-mail do recrutador, quando o robô chega nessa etapa, então ele pula o contato e registra o motivo.
+- [ ] **Erro:** dado que o PDF não foi gerado, quando o robô tenta enviar, então o e-mail não sai e a falha fica registrada.
+
+**Dependências**
+
+Decidir de onde sai o e-mail: da conta da pessoa ou de um endereço nosso.
+
+</details>
 
 ## Roteiro
 
@@ -200,7 +267,7 @@ Se não cabe em poucos dias, quebre em issues menores.
 | Fase | Objetivo | IA | Backend | Frontend |
 |---|---|---|---|---|
 | **1. Base** | Dados reais no portal | Tirar do robô o que é fixo de uma pessoa só | API em Go, contas e candidaturas | Trocar os dados de exemplo pela API |
-| **2. Robô ligado** | Portal comanda o robô | Robô recebe tarefas e devolve o resultado | Fila, limites e histórico | Fila e estado do robô ao vivo |
+| **2. Robô ligado** | Portal comanda o robô | Robô recebe tarefas, devolve o resultado e fala com o recrutador | Fila, limites e histórico, com os contatos feitos | Fila e estado do robô ao vivo, com as mensagens enviadas |
 | **3. MCP** | FastApply dentro do assistente | Definir e avaliar as ferramentas | Servidor MCP em Go | Tela para conectar e desconectar |
 | **4. Inteligência** | Aprender com as respostas | Mentor de verdade e nota melhor | Dados para análise | Análises e recomendações |
 
@@ -215,5 +282,8 @@ Também vale olhar a taxa de resposta por plataforma, o tempo até a primeira re
 - [ ] Quem entra em cada squad
 - [ ] Banco de dados e formato da API
 - [ ] Onde o robô roda: na máquina da pessoa ou no nosso servidor
+- [ ] Como achar o recrutador de cada vaga e o contato dele
+- [ ] De onde sai o e-mail: da conta da pessoa ou de um endereço nosso
+- [ ] Se a pessoa aprova cada mensagem antes do envio ou se sai direto
 - [ ] Como guardar o login das plataformas com segurança
 - [ ] Como o produto ganha dinheiro

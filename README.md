@@ -19,6 +19,8 @@
 
 O FastApply cuida da parte repetitiva de procurar emprego. Ele acha vagas remotas, adapta o currículo para cada uma **sem inventar nada**, envia a candidatura e mostra o andamento num portal.
 
+**Vem aí:** a automação também vai mandar mensagem ou e-mail para o recrutador, mostrando interesse na vaga e com o currículo adaptado em PDF.
+
 <table>
   <tr>
     <td width="50%" valign="top">
