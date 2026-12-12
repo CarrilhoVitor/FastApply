@@ -4,7 +4,12 @@ import { domMax, LazyMotion } from 'motion/react'
 import { fatia, Fluxo } from '@/componentes/Fluxo'
 import { useTela } from '@/estado/tela'
 
-const montar = (alcance: Parameters<typeof Fluxo>[0]['alcance']) => render(<LazyMotion features={domMax} strict><Fluxo alcance={alcance} /></LazyMotion>)
+const montar = (alcance: Parameters<typeof Fluxo>[0]['alcance']) =>
+  render(
+    <LazyMotion features={domMax} strict>
+      <Fluxo alcance={alcance} />
+    </LazyMotion>,
+  )
 
 describe('funil', () => {
   it('cada fatia começa onde a anterior termina', () => {

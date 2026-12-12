@@ -41,14 +41,32 @@ function Carta({ vaga, posicao, decidir }: { vaga: Vaga; posicao: number; decidi
       }}
       aria-hidden={!naFrente}
     >
-      <m.span aria-hidden style={{ opacity: enviar }} className="absolute top-6 right-6 rounded-full bg-folha px-4 py-2 font-bold text-cartao">Enviar</m.span>
-      <m.span aria-hidden style={{ opacity: pular }} className="absolute top-6 right-6 rounded-full bg-brasa px-4 py-2 font-bold text-cartao">Pular</m.span>
+      <m.span aria-hidden style={{ opacity: enviar }} className="absolute top-6 right-6 rounded-full bg-folha px-4 py-2 font-bold text-cartao">
+        Enviar
+      </m.span>
+      <m.span aria-hidden style={{ opacity: pular }} className="absolute top-6 right-6 rounded-full bg-brasa px-4 py-2 font-bold text-cartao">
+        Pular
+      </m.span>
       <LogoEmpresa nome={vaga.empresa} className="mb-5 size-16 rounded-[20px] text-3xl" />
       <h2 className="text-[28px] leading-tight font-bold">{vaga.cargo}</h2>
-      <p className="mt-1 text-lg text-apagado">{vaga.empresa}, {vaga.plataforma}</p>
+      <p className="mt-1 text-lg text-apagado">
+        {vaga.empresa}, {vaga.plataforma}
+      </p>
       <p className="mt-4 text-[17px]">{vaga.motivo}.</p>
-      <ul className="mt-4 flex flex-wrap gap-2">{vaga.palavras.map((p) => <li key={p} className="rounded-full bg-suave px-3 py-1.5 text-sm font-medium">{p}</li>)}</ul>
-      <div className="mt-auto flex items-end justify-between pt-4"><span className="font-semibold">{vaga.salario ?? 'Salário não informado'}</span><span className="text-right"><b className="block text-4xl leading-none font-bold">{vaga.aderencia}</b><span className="text-[13px] text-apagado">de 10, combina</span></span></div>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {vaga.palavras.map((p) => (
+          <li key={p} className="rounded-full bg-suave px-3 py-1.5 text-sm font-medium">
+            {p}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto flex items-end justify-between pt-4">
+        <span className="font-semibold">{vaga.salario ?? 'Salário não informado'}</span>
+        <span className="text-right">
+          <b className="block text-4xl leading-none font-bold">{vaga.aderencia}</b>
+          <span className="text-[13px] text-apagado">de 10, combina</span>
+        </span>
+      </div>
     </m.article>
   )
 }
@@ -64,7 +82,14 @@ export default function Fila() {
     else pularVaga(fila[0].id)
   }
   return (
-    <Pagina titulo="Fila do robô" texto={roboAtivo ? 'O robô envia uma por uma. Arraste para a direita para enviar já, ou para a esquerda para pular.' : 'O robô está parado. Você ainda pode enviar na mão.'}>
+    <Pagina
+      titulo="Fila do robô"
+      texto={
+        roboAtivo
+          ? 'O robô envia uma por uma. Arraste para a direita para enviar já, ou para a esquerda para pular.'
+          : 'O robô está parado. Você ainda pode enviar na mão.'
+      }
+    >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
         <div
           role="group"
@@ -79,14 +104,30 @@ export default function Fila() {
         >
           <div className="relative mb-16 h-[450px]">
             <AnimatePresence custom={destino}>
-              {fila.slice(0, NO_BARALHO).map((vaga, i) => <Carta key={vaga.id} vaga={vaga} posicao={i} decidir={decidir} />)}
+              {fila.slice(0, NO_BARALHO).map((vaga, i) => (
+                <Carta key={vaga.id} vaga={vaga} posicao={i} decidir={decidir} />
+              ))}
             </AnimatePresence>
-            {fila.length === 0 && <div className="cartao grid h-full place-content-center justify-items-center gap-3 p-8 text-center"><div className="size-24"><Pet mood="happy" color="var(--marca)" /></div><h2 className="text-2xl font-bold">Fila zerada</h2><p className="text-apagado">Na próxima busca chegam vagas novas.</p></div>}
+            {fila.length === 0 && (
+              <div className="cartao grid h-full place-content-center justify-items-center gap-3 p-8 text-center">
+                <div className="size-24">
+                  <Pet mood="happy" color="var(--marca)" />
+                </div>
+                <h2 className="text-2xl font-bold">Fila zerada</h2>
+                <p className="text-apagado">Na próxima busca chegam vagas novas.</p>
+              </div>
+            )}
           </div>
           {fila.length > 0 && (
             <div className="grid grid-cols-2 gap-3">
-              <SpringButton variant="quiet" onClick={() => decidir('pular')} className="flex items-center justify-center gap-2"><SkipForward className="size-4" aria-hidden />Pular</SpringButton>
-              <SpringButton onClick={() => decidir('enviar')} className="flex items-center justify-center gap-2"><Animado icone={SendIcon} className="size-4" />Enviar agora</SpringButton>
+              <SpringButton variant="quiet" onClick={() => decidir('pular')} className="flex items-center justify-center gap-2">
+                <SkipForward className="size-4" aria-hidden />
+                Pular
+              </SpringButton>
+              <SpringButton onClick={() => decidir('enviar')} className="flex items-center justify-center gap-2">
+                <Animado icone={SendIcon} className="size-4" />
+                Enviar agora
+              </SpringButton>
             </div>
           )}
         </div>
@@ -100,8 +141,15 @@ export default function Fila() {
                 <AnimatePresence initial={false}>
                   {pendencias.map((p) => (
                     <m.li key={p.id} layout exit={{ opacity: 0, x: 60 }} className="flex items-center gap-3 rounded-2xl bg-white/55 p-3">
-                      <span className="min-w-0 flex-1"><b className="block truncate font-semibold">{p.empresa}</b><span className="block truncate text-sm">{p.cargo}, {p.respostas} respostas</span></span>
-                      <SpringButton className="bg-noite! text-white!" onClick={() => concluirPendencia(p.id)}>Já enviei</SpringButton>
+                      <span className="min-w-0 flex-1">
+                        <b className="block truncate font-semibold">{p.empresa}</b>
+                        <span className="block truncate text-sm">
+                          {p.cargo}, {p.respostas} respostas
+                        </span>
+                      </span>
+                      <SpringButton className="bg-noite! text-white!" onClick={() => concluirPendencia(p.id)}>
+                        Já enviei
+                      </SpringButton>
                     </m.li>
                   ))}
                 </AnimatePresence>
@@ -115,7 +163,10 @@ export default function Fila() {
                 {fila.slice(1).map((v) => (
                   <m.li key={v.id} layout="position" className="flex items-center gap-3 py-2">
                     <LogoEmpresa nome={v.empresa} />
-                    <span className="min-w-0 flex-1"><b className="block truncate font-semibold">{v.empresa}</b><span className="block truncate text-sm text-apagado">{v.cargo}</span></span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block truncate font-semibold">{v.empresa}</b>
+                      <span className="block truncate text-sm text-apagado">{v.cargo}</span>
+                    </span>
                     <Aderencia nota={v.aderencia} className="pr-2" />
                   </m.li>
                 ))}

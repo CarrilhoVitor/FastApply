@@ -20,7 +20,10 @@ export function normalizarEmpresa(nome) {
 export function empresaBloqueada(nome, bloqueadas = []) {
   const alvo = normalizarEmpresa(nome)
   if (!alvo) return false
-  return [...SEMPRE_BLOQUEADAS, ...(Array.isArray(bloqueadas) ? bloqueadas : [])].map(normalizarEmpresa).filter(Boolean).some((bloqueada) => (bloqueada.length >= 4 ? alvo.includes(bloqueada) : alvo === bloqueada))
+  return [...SEMPRE_BLOQUEADAS, ...(Array.isArray(bloqueadas) ? bloqueadas : [])]
+    .map(normalizarEmpresa)
+    .filter(Boolean)
+    .some((bloqueada) => (bloqueada.length >= 4 ? alvo.includes(bloqueada) : alvo === bloqueada))
 }
 
 // A lista de slugs bloqueados em <dir>/bloqueadas.json (sem arquivo ou inválido: lista vazia; greenlegis vale sempre).
@@ -37,7 +40,11 @@ export function lerBloqueadas(dir = process.env.VAGAS_DIR || '/dados/vagas') {
 
 // Nome de arquivo seguro para o id da vaga (o mesmo do camaleao.mjs: "ashby:acme:x1" → "ashby-acme-x1").
 export function nomeSeguro(id) {
-  return String(id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120)
+  return String(id)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 120)
 }
 
 // Descrição gravada da vaga (vagas.mjs buscar guarda a de cada vaga nova): o camaleão usa quando não há API do ATS.

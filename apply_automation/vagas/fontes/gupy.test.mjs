@@ -89,13 +89,18 @@ test('filtrarGupy fica só com remoto, dentro dos dias, cargo de dev e sem repet
     item({ id: 9, publishedDate: null }), // sem data
   ]
   const vagas = gupy.filtrarGupy(itens, { dias: 3, agora: AGORA, bloqueadas: [] })
-  assert.deepEqual(vagas.map((v) => v.id), ['gupy:acme:1', 'gupy:acme:8'])
+  assert.deepEqual(
+    vagas.map((v) => v.id),
+    ['gupy:acme:1', 'gupy:acme:8'],
+  )
   assert.ok(vagas.every((v) => !('tipo' in v)))
 })
 
 test('cargoGupy aceita dev em português e inglês e recusa outras engenharias', () => {
-  for (const t of ['Desenvolvedor Python', 'Desenvolvedora Full Stack', 'Back-end Developer', 'Engenheiro(a) de Software', 'Programador Node']) assert.equal(gupy.cargoGupy(t), true, t)
-  for (const t of ['Engenheiro Civil', 'Engenheiro de Dados', 'QA Analyst', 'Desenvolvedor SAP ABAP', 'Analista de Suporte']) assert.equal(gupy.cargoGupy(t), false, t)
+  for (const t of ['Desenvolvedor Python', 'Desenvolvedora Full Stack', 'Back-end Developer', 'Engenheiro(a) de Software', 'Programador Node'])
+    assert.equal(gupy.cargoGupy(t), true, t)
+  for (const t of ['Engenheiro Civil', 'Engenheiro de Dados', 'QA Analyst', 'Desenvolvedor SAP ABAP', 'Analista de Suporte'])
+    assert.equal(gupy.cargoGupy(t), false, t)
 })
 
 test('filtrarGupy tira a Greenlegis em qualquer grafia e as de bloqueadas.json', () => {
@@ -107,7 +112,10 @@ test('filtrarGupy tira a Greenlegis em qualquer grafia e as de bloqueadas.json',
     item({ id: 5, careerPageName: 'Legis Green' }), // outra empresa
   ]
   const vagas = gupy.filtrarGupy(itens, { dias: 3, agora: AGORA, bloqueadas: ['anyone-ai'] })
-  assert.deepEqual(vagas.map((v) => v.id), ['gupy:acme:5'])
+  assert.deepEqual(
+    vagas.map((v) => v.id),
+    ['gupy:acme:5'],
+  )
   // Mesmo com a lista vazia, a Greenlegis sai.
   assert.equal(gupy.filtrarGupy([item({ careerPageName: 'Greenlegis' })], { dias: 3, agora: AGORA, bloqueadas: [] }).length, 0)
 })
@@ -117,7 +125,8 @@ test('buscar pagina pela API, aplica o filtro e o limite', async () => {
   const buscarJson = async (url) => {
     pedidas.push(url)
     if (!url.includes('offset=0')) return { data: [] }
-    if (url.includes('jobName=desenvolvedor')) return { data: [item({ id: 1 }), item({ id: 2, careerPageName: 'Greenlegis' }), item({ id: 3, name: 'Desenvolvedor Node' })] }
+    if (url.includes('jobName=desenvolvedor'))
+      return { data: [item({ id: 1 }), item({ id: 2, careerPageName: 'Greenlegis' }), item({ id: 3, name: 'Desenvolvedor Node' })] }
     return { data: [item({ id: 1 })] }
   }
   const vagas = await gupy.buscar({ dias: 3, agora: AGORA, termos: ['desenvolvedor', 'python'], bloqueadas: [], buscarJson })
@@ -140,7 +149,10 @@ test('resolverRespostas usa respostas pela chave, pelo rótulo e pelo rótulo no
   ]
   const r = gupy.resolverRespostas(campos, { salario: '9000', 'quantos anos de experiencia com node?': '5', 'Você tem disponibilidade imediata?': 'yes' })
   assert.equal(r.ok, true)
-  assert.deepEqual(r.plano.map((p) => p.valor), ['9000', '5', 'Sim'])
+  assert.deepEqual(
+    r.plano.map((p) => p.valor),
+    ['9000', '5', 'Sim'],
+  )
 })
 
 test('resolverRespostas nunca inventa: obrigatória sem resposta vira faltando (erro-campos)', () => {
@@ -151,7 +163,10 @@ test('resolverRespostas nunca inventa: obrigatória sem resposta vira faltando (
   ]
   const r = gupy.resolverRespostas(campos, {}, {})
   assert.equal(r.ok, false)
-  assert.deepEqual(r.faltando.map((f) => f.chave), ['q1'])
+  assert.deepEqual(
+    r.faltando.map((f) => f.chave),
+    ['q1'],
+  )
   assert.equal(r.plano.length, 0)
 })
 
@@ -173,9 +188,18 @@ test('resolverRespostas responde perguntas padrão com fatos do perfil', () => {
   ]
   const r = gupy.resolverRespostas(campos, {}, { linkedin: 'https://linkedin.com/in/x' })
   assert.equal(r.ok, true)
-  assert.deepEqual(r.plano.map((p) => [p.valor, p.origem]), [['Não', 'perfil'], ['https://linkedin.com/in/x', 'perfil']])
+  assert.deepEqual(
+    r.plano.map((p) => [p.valor, p.origem]),
+    [
+      ['Não', 'perfil'],
+      ['https://linkedin.com/in/x', 'perfil'],
+    ],
+  )
   // Sem o fato no perfil, a pergunta do LinkedIn fica faltando.
-  assert.deepEqual(gupy.resolverRespostas([campos[1]], {}, {}).faltando.map((f) => f.chave), ['b'])
+  assert.deepEqual(
+    gupy.resolverRespostas([campos[1]], {}, {}).faltando.map((f) => f.chave),
+    ['b'],
+  )
 })
 
 // ---------- Telas ----------
@@ -212,24 +236,55 @@ function navegadorFalso(telas, { empresa = 'Acme Tecnologia', candidaturas = [] 
   const atual = () => telas[Math.min(i, telas.length - 1)]
   return {
     log,
-    async abrir(url) { log.abertas.push(url) },
-    async ler() { return structuredClone(atual()) },
-    async clicar(seletor) { log.cliques.push(seletor); i++ },
+    async abrir(url) {
+      log.abertas.push(url)
+    },
+    async ler() {
+      return structuredClone(atual())
+    },
+    async clicar(seletor) {
+      log.cliques.push(seletor)
+      i++
+    },
     async preencher(c, valor) {
       log.preenchidos.push([c.chave, valor])
       const alvo = atual().campos.find((x) => x.chave === c.chave)
       alvo.preenchido = true
     },
-    async capturar() { return null },
-    async fechar() { log.fechou = true },
-    async candidaturas() { return candidaturas },
-    async etapas() { return { empresa, titulo: 'Desenvolvedor Backend', status: 'published', etapas: [] } },
+    async capturar() {
+      return null
+    },
+    async fechar() {
+      log.fechou = true
+    },
+    async candidaturas() {
+      return candidaturas
+    },
+    async etapas() {
+      return { empresa, titulo: 'Desenvolvedor Backend', status: 'published', etapas: [] }
+    },
   }
 }
 
 const URL_APPLY = 'https://acme.gupy.io/candidates/jobs/9001/apply'
-const telaPerguntas = (extra = {}) => ({ url: URL_APPLY, h1: 'Perguntas da empresa', texto: '', empresas: ['Acme Tecnologia', 'acme'], campos: [campo({ chave: 'q1', rotulo: 'Pretensão salarial *' })], botoes: [botao('Salvar e continuar')], ...extra })
-const telaFinal = (extra = {}) => ({ url: URL_APPLY, h1: 'Revisão', texto: '', empresas: ['Acme Tecnologia', 'acme'], campos: [], botoes: [botao('Concluir candidatura')], ...extra })
+const telaPerguntas = (extra = {}) => ({
+  url: URL_APPLY,
+  h1: 'Perguntas da empresa',
+  texto: '',
+  empresas: ['Acme Tecnologia', 'acme'],
+  campos: [campo({ chave: 'q1', rotulo: 'Pretensão salarial *' })],
+  botoes: [botao('Salvar e continuar')],
+  ...extra,
+})
+const telaFinal = (extra = {}) => ({
+  url: URL_APPLY,
+  h1: 'Revisão',
+  texto: '',
+  empresas: ['Acme Tecnologia', 'acme'],
+  campos: [],
+  botoes: [botao('Concluir candidatura')],
+  ...extra,
+})
 const telaConcluida = { url: URL_APPLY, h1: 'Pronto', texto: 'Parabéns! Sua candidatura foi concluída', empresas: [], campos: [], botoes: [] }
 const VAGA = { id: 'gupy:acme:9001', empresa: 'Acme Tecnologia', titulo: 'Desenvolvedor Backend' }
 
@@ -290,7 +345,14 @@ test('enviar --seco para antes do clique final e não registra nada', async () =
 
 test('enviar respeita o teto diário e não repete vaga já enviada', async () => {
   const hoje = new Date().toISOString()
-  writeFileSync(join(PASTA, 'gupy-envios.json'), JSON.stringify({ 'gupy:x:1': { estado: 'enviada', quando: hoje }, 'gupy:x:2': { estado: 'enviada', quando: hoje }, 'gupy:x:3': { estado: 'erro-campos', quando: hoje } }))
+  writeFileSync(
+    join(PASTA, 'gupy-envios.json'),
+    JSON.stringify({
+      'gupy:x:1': { estado: 'enviada', quando: hoje },
+      'gupy:x:2': { estado: 'enviada', quando: hoje },
+      'gupy:x:3': { estado: 'erro-campos', quando: hoje },
+    }),
+  )
   assert.equal(gupy.enviadasHoje(gupy.lerEnvios()), 2)
   const nav = navegadorFalso([telaFinal(), telaConcluida])
   const r = await gupy.enviar(VAGA, { perfil: {}, bloqueadas: [], teto: 2, navegador: nav })
@@ -304,17 +366,31 @@ test('enviar respeita o teto diário e não repete vaga já enviada', async () =
 })
 
 test('enviar devolve teste, captcha e login sem inventar', async () => {
-  const teste = await gupy.enviar(VAGA, { perfil: {}, bloqueadas: [], navegador: navegadorFalso([{ url: URL_APPLY, h1: 'Teste de lógica', texto: '', campos: [], botoes: [botao('Iniciar teste')], empresas: [] }]) })
+  const teste = await gupy.enviar(VAGA, {
+    perfil: {},
+    bloqueadas: [],
+    navegador: navegadorFalso([{ url: URL_APPLY, h1: 'Teste de lógica', texto: '', campos: [], botoes: [botao('Iniciar teste')], empresas: [] }]),
+  })
   assert.equal(teste.resultado, 'erro-campos')
   assert.match(teste.detalhes.motivo, /teste/)
-  const captcha = await gupy.enviar(VAGA, { perfil: {}, bloqueadas: [], navegador: navegadorFalso([{ url: URL_APPLY, captcha: true, campos: [], botoes: [], empresas: [] }]) })
+  const captcha = await gupy.enviar(VAGA, {
+    perfil: {},
+    bloqueadas: [],
+    navegador: navegadorFalso([{ url: URL_APPLY, captcha: true, campos: [], botoes: [], empresas: [] }]),
+  })
   assert.equal(captcha.resultado, 'captcha')
-  const login = await gupy.enviar(VAGA, { perfil: {}, bloqueadas: [], navegador: navegadorFalso([{ url: 'https://login.gupy.io/candidates/signin', campos: [], botoes: [], empresas: [] }]) })
+  const login = await gupy.enviar(VAGA, {
+    perfil: {},
+    bloqueadas: [],
+    navegador: navegadorFalso([{ url: 'https://login.gupy.io/candidates/signin', campos: [], botoes: [], empresas: [] }]),
+  })
   assert.equal(login.resultado, 'desconhecido')
 })
 
 test('enviar não refaz candidatura que já passou do cadastro', async () => {
-  const nav = navegadorFalso([telaFinal()], { candidaturas: [{ careerPageSubdomain: 'acme', jobName: 'Desenvolvedor Backend', jobStepCurrent: 2, jobStepCount: 4, applicationStatus: 'em andamento' }] })
+  const nav = navegadorFalso([telaFinal()], {
+    candidaturas: [{ careerPageSubdomain: 'acme', jobName: 'Desenvolvedor Backend', jobStepCurrent: 2, jobStepCount: 4, applicationStatus: 'em andamento' }],
+  })
   const r = await gupy.enviar(VAGA, { perfil: {}, bloqueadas: [], navegador: nav })
   assert.equal(r.resultado, 'recusada')
   assert.match(r.detalhes.motivo, /já candidatado/)
@@ -322,7 +398,16 @@ test('enviar não refaz candidatura que já passou do cadastro', async () => {
 })
 
 test('classificarTela: diálogo de opcionais não respondidas confirma com "Enviar assim mesmo"', () => {
-  const t = gupy.classificarTela({ url: 'https://x.gupy.io/candidates/applications/1/steps/2/curriculum', h1: 'Perguntas', texto: '', campos: [{ rotulo: 'a' }], botoes: [{ texto: 'Salvar e continuar', seletor: 's' }, { texto: 'Enviar assim mesmo', seletor: 'e' }] })
+  const t = gupy.classificarTela({
+    url: 'https://x.gupy.io/candidates/applications/1/steps/2/curriculum',
+    h1: 'Perguntas',
+    texto: '',
+    campos: [{ rotulo: 'a' }],
+    botoes: [
+      { texto: 'Salvar e continuar', seletor: 's' },
+      { texto: 'Enviar assim mesmo', seletor: 'e' },
+    ],
+  })
   assert.equal(t.tela, 'avancar')
   assert.equal(t.botao.seletor, 'e')
 })

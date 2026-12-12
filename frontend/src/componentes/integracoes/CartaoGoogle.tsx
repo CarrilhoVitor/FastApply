@@ -35,13 +35,30 @@ export function CartaoGoogle() {
   if (!google.conectado) {
     return (
       <section className="cartao flex flex-col gap-5 p-6" aria-labelledby="titulo-google">
-        <div><h2 id="titulo-google" className="text-2xl font-bold">Google Agenda</h2><p className="mt-1 text-apagado">Suas {entrevistas} entrevistas vão direto para o seu celular.</p></div>
+        <div>
+          <h2 id="titulo-google" className="text-2xl font-bold">
+            Google Agenda
+          </h2>
+          <p className="mt-1 text-apagado">Suas {entrevistas} entrevistas vão direto para o seu celular.</p>
+        </div>
         <div>
           <h3 className="mb-3 font-semibold">O FastApply vai poder</h3>
-          <ul className="grid gap-2.5">{PODE.map((item) => <li key={item} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-folha" aria-hidden />{item}</li>)}</ul>
+          <ul className="grid gap-2.5">
+            {PODE.map((item) => (
+              <li key={item} className="flex gap-3">
+                <Check className="mt-0.5 size-5 shrink-0 text-folha" aria-hidden />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="rounded-2xl bg-suave p-4">Ele <b>não vê</b> seus outros compromissos.</p>
-        <div className="mt-auto grid gap-2"><SpringButton onClick={conectarGoogle}>Conectar Google Agenda</SpringButton><p className="text-center text-[13px] text-apagado">Protótipo: ainda não abre o Google de verdade.</p></div>
+        <p className="rounded-2xl bg-suave p-4">
+          Ele <b>não vê</b> seus outros compromissos.
+        </p>
+        <div className="mt-auto grid gap-2">
+          <SpringButton onClick={conectarGoogle}>Conectar Google Agenda</SpringButton>
+          <p className="text-center text-[13px] text-apagado">Protótipo: ainda não abre o Google de verdade.</p>
+        </div>
       </section>
     )
   }
@@ -49,15 +66,35 @@ export function CartaoGoogle() {
   return (
     <section className="cartao flex flex-col gap-5 p-6" aria-labelledby="titulo-google">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 id="titulo-google" className="text-2xl font-bold">Google Agenda</h2><p className="text-apagado">{google.sincronizadoEm === null ? 'Ainda não sincronizou' : `Sincronizada às ${hora(google.sincronizadoEm)} (simulação)`}</p></div>
+        <div>
+          <h2 id="titulo-google" className="text-2xl font-bold">
+            Google Agenda
+          </h2>
+          <p className="text-apagado">
+            {google.sincronizadoEm === null ? 'Ainda não sincronizou' : `Sincronizada às ${hora(google.sincronizadoEm)} (simulação)`}
+          </p>
+        </div>
         <MorphButton state={estado} labels={{ idle: 'Sincronizar', loading: 'Sincronizando', done: 'Pronto' }} onClick={sincronizar} />
       </div>
       <div className="grid gap-1">
-        <SpringSwitch label="Mandar minhas entrevistas" checked={google.enviarEntrevistas} onChange={(enviarEntrevistas) => ajustarGoogle({ enviarEntrevistas })} className="w-full justify-between" />
-        <SpringSwitch label="Achar convites de entrevista" checked={google.lerConvites} onChange={(lerConvites) => ajustarGoogle({ lerConvites })} className="w-full justify-between" />
+        <SpringSwitch
+          label="Mandar minhas entrevistas"
+          checked={google.enviarEntrevistas}
+          onChange={(enviarEntrevistas) => ajustarGoogle({ enviarEntrevistas })}
+          className="w-full justify-between"
+        />
+        <SpringSwitch
+          label="Achar convites de entrevista"
+          checked={google.lerConvites}
+          onChange={(lerConvites) => ajustarGoogle({ lerConvites })}
+          className="w-full justify-between"
+        />
         <p className="text-sm text-apagado">Para achar convites, o Google pede mais uma permissão: ler sua agenda.</p>
       </div>
-      <div><h3 className="mb-3 font-semibold">Avisar quanto tempo antes</h3><SegmentedPicker label="Avisar quanto tempo antes" value={google.lembrete} onChange={(lembrete) => ajustarGoogle({ lembrete })} options={OPCOES} /></div>
+      <div>
+        <h3 className="mb-3 font-semibold">Avisar quanto tempo antes</h3>
+        <SegmentedPicker label="Avisar quanto tempo antes" value={google.lembrete} onChange={(lembrete) => ajustarGoogle({ lembrete })} options={OPCOES} />
+      </div>
       <Desconectar aviso="As entrevistas param de ir para o Google. As que já estão lá continuam." onConfirmar={desconectarGoogle} />
     </section>
   )

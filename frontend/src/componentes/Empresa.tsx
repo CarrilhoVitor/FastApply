@@ -10,7 +10,11 @@ function corDe(nome: string) {
 
 export function LogoEmpresa({ nome, className }: { nome: string; className?: string }) {
   return (
-    <span aria-hidden className={cn('grid size-10 shrink-0 place-items-center rounded-[13px] text-[17px] font-bold text-noite', className)} style={{ background: corDe(nome) }}>
+    <span
+      aria-hidden
+      className={cn('grid size-10 shrink-0 place-items-center rounded-[13px] text-[17px] font-bold text-noite', className)}
+      style={{ background: corDe(nome) }}
+    >
       {nome.charAt(0)}
     </span>
   )

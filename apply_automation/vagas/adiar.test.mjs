@@ -7,9 +7,10 @@ import { join } from 'node:path'
 const dir = mkdtempSync(join(tmpdir(), 'adiar-'))
 process.env.VAGAS_DIR = dir
 mkdirSync(join(dir, 'dias'))
-writeFileSync(join(dir, 'dias', '2026-10-20.json'), JSON.stringify([
-  { id: 'lever:acme:1', empresa: 'acme', titulo: 'AI Engineer', aplicar: 'https://jobs.lever.co/acme/1/apply', nota: 8 },
-]))
+writeFileSync(
+  join(dir, 'dias', '2026-10-20.json'),
+  JSON.stringify([{ id: 'lever:acme:1', empresa: 'acme', titulo: 'AI Engineer', aplicar: 'https://jobs.lever.co/acme/1/apply', nota: 8 }]),
+)
 const { adiar, contar, hoje } = await import('./adiar.mjs')
 
 test('hoje usa o fuso de Brasília', () => {

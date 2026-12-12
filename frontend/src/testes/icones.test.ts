@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path'
 
 const PUBLICO = 'public'
 const pagina = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html')
-const links = [...pagina.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((link) => link.getAttribute('href') ?? '')
+const links = [...pagina.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map(
+  (link) => link.getAttribute('href') ?? '',
+)
 
 describe('ícones do site', () => {
   it('o logo usa o azul e o amarelo da paleta', () => {

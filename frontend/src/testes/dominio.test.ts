@@ -9,7 +9,23 @@ import { DIA } from '@/lib/datas'
 const AGORA = new Date(2026, 11, 12, 15).getTime()
 const criar = (id: string, etapas: Etapa[], diasAtras = 1, resto: Partial<Candidatura> = {}): Candidatura => {
   const em = AGORA - diasAtras * DIA
-  return { id, empresa: 'Orbe', cargo: 'Dev', plataforma: 'Gupy', etapa: etapas[etapas.length - 1], aderencia: 7, salario: null, palavras: [], peloRobo: true, arquivada: false, notas: '', enviadaEm: em, atualizadaEm: em, historico: etapas.map((etapa) => ({ etapa, em })), ...resto }
+  return {
+    id,
+    empresa: 'Orbe',
+    cargo: 'Dev',
+    plataforma: 'Gupy',
+    etapa: etapas[etapas.length - 1],
+    aderencia: 7,
+    salario: null,
+    palavras: [],
+    peloRobo: true,
+    arquivada: false,
+    notas: '',
+    enviadaEm: em,
+    atualizadaEm: em,
+    historico: etapas.map((etapa) => ({ etapa, em })),
+    ...resto,
+  }
 }
 const demanda = demandaDePalavras([{ palavras: ['Python', 'Java'] }, { palavras: ['Python', 'C#'] }])
 
@@ -70,7 +86,14 @@ describe('ATS', () => {
 })
 
 describe('mentor', () => {
-  const contexto = { ats: analisarAts(TEX_EXEMPLO, demanda), taxas: [{ label: 'Gupy', value: 0.2 }, { label: 'Lever', value: 0.1 }], totalVagas: 2 }
+  const contexto = {
+    ats: analisarAts(TEX_EXEMPLO, demanda),
+    taxas: [
+      { label: 'Gupy', value: 0.2 },
+      { label: 'Lever', value: 0.1 },
+    ],
+    totalVagas: 2,
+  }
   it.each([
     ['Quais são meus maiores gaps?', 'Java: pedida em 50%'],
     ['Como subo minha nota de ATS?', 'Sua nota é'],

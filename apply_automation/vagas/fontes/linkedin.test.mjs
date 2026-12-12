@@ -81,7 +81,13 @@ const cartao = ({ id, titulo, empresa, slug, local = 'Brazil', data = '2026-10-2
   </div>
 </li>`
 
-const pagina = ({ empresa, slug, titulo = 'Backend Engineer', aplicar = 'onsite', descricao = '<p>Build APIs with <strong>Python</strong> &amp; Node.</p><ul><li>3+ years</li></ul>' }) => `<section class="top-card-layout">
+const pagina = ({
+  empresa,
+  slug,
+  titulo = 'Backend Engineer',
+  aplicar = 'onsite',
+  descricao = '<p>Build APIs with <strong>Python</strong> &amp; Node.</p><ul><li>3+ years</li></ul>',
+}) => `<section class="top-card-layout">
   <h2 class="top-card-layout__title font-sans">${titulo}</h2>
   <a class="topcard__org-name-link topcard__flavor--black-link" href="https://www.linkedin.com/company/${slug}?trk=public_jobs_topcard-org-name">
     ${empresa}
@@ -95,10 +101,20 @@ const pagina = ({ empresa, slug, titulo = 'Backend Engineer', aplicar = 'onsite'
 <ul class="description__job-criteria-list"><li><h3 class="description__job-criteria-subheader">Seniority level</h3><span class="description__job-criteria-text description__job-criteria-text--criteria">Mid-Senior level</span></li></ul></section>`
 
 test('parseBusca lê jobId, título, empresa, slug, local e data dos cartões', () => {
-  const html = cartao({ id: '111', titulo: 'Senior Backend Engineer', empresa: 'Acme &amp; Co', slug: 'acme' }) + cartao({ id: '222', titulo: 'AI Engineer', empresa: 'Beta', slug: 'beta', local: 'United States' })
+  const html =
+    cartao({ id: '111', titulo: 'Senior Backend Engineer', empresa: 'Acme &amp; Co', slug: 'acme' }) +
+    cartao({ id: '222', titulo: 'AI Engineer', empresa: 'Beta', slug: 'beta', local: 'United States' })
   const lidos = li.parseBusca(html)
   assert.equal(lidos.length, 2)
-  assert.deepEqual(lidos[0], { jobId: '111', titulo: 'Senior Backend Engineer', empresa: 'Acme & Co', slug: 'acme', local: 'Brazil', data: '2026-10-24', salario: null })
+  assert.deepEqual(lidos[0], {
+    jobId: '111',
+    titulo: 'Senior Backend Engineer',
+    empresa: 'Acme & Co',
+    slug: 'acme',
+    local: 'Brazil',
+    data: '2026-10-24',
+    salario: null,
+  })
   assert.equal(lidos[1].local, 'United States')
 })
 
@@ -115,8 +131,17 @@ test('parseVaga separa Easy Apply (onsite) de candidatura externa (offsite) e ti
 })
 
 test('cargoProvavel descarta o que claramente não é engenharia de software', () => {
-  for (const t of ['Backend Engineer', 'Desenvolvedor(a) Python | IA Generativa', 'Engenheiro de Software Pleno', 'Full Stack Developer', 'AI Engineer']) assert.equal(li.cargoProvavel(t), true, t)
-  for (const t of ['Analista de Automação', 'Staff Software Engineer', 'QA Automation Engineer', 'Estágio em Desenvolvimento', 'Sales Engineer', 'Tech Lead Backend']) assert.equal(li.cargoProvavel(t), false, t)
+  for (const t of ['Backend Engineer', 'Desenvolvedor(a) Python | IA Generativa', 'Engenheiro de Software Pleno', 'Full Stack Developer', 'AI Engineer'])
+    assert.equal(li.cargoProvavel(t), true, t)
+  for (const t of [
+    'Analista de Automação',
+    'Staff Software Engineer',
+    'QA Automation Engineer',
+    'Estágio em Desenvolvimento',
+    'Sales Engineer',
+    'Tech Lead Backend',
+  ])
+    assert.equal(li.cargoProvavel(t), false, t)
 })
 
 test('urlDaBusca pede remoto, Easy Apply e a janela de dias em segundos', () => {
@@ -165,7 +190,14 @@ test('buscar devolve só vagas Easy Apply no formato do vagas.mjs e nunca a Gree
     ],
     chamadas,
   )
-  const vagas = await li.buscar({ dias: 1, limite: 10, fetchFn, dormir: semPausa, pausaMs: [0, 0], buscas: [{ termo: 'software engineer', local: 'Brazil', geoId: '106057199' }] })
+  const vagas = await li.buscar({
+    dias: 1,
+    limite: 10,
+    fetchFn,
+    dormir: semPausa,
+    pausaMs: [0, 0],
+    buscas: [{ termo: 'software engineer', local: 'Brazil', geoId: '106057199' }],
+  })
   assert.equal(vagas.length, 1)
   const [vaga] = vagas
   assert.equal(vaga.id, 'linkedin:acme:1001')
@@ -201,22 +233,56 @@ test('buscar tolera 429 (espera e tenta de novo) e pula as já vistas', async ()
   let tentativas = 0
   const esperas = []
   const fetchFn = fetchFalso([
-    [/seeMoreJobPostings/, () => (++tentativas < 3 ? { status: 429 } : { html: cartao({ id: '3001', titulo: 'Backend Engineer', empresa: 'Nova', slug: 'nova', data: hojeSp }) + cartao({ id: '3002', titulo: 'Backend Engineer', empresa: 'Velha', slug: 'velha', data: hojeSp }) })],
+    [
+      /seeMoreJobPostings/,
+      () =>
+        ++tentativas < 3
+          ? { status: 429 }
+          : {
+              html:
+                cartao({ id: '3001', titulo: 'Backend Engineer', empresa: 'Nova', slug: 'nova', data: hojeSp }) +
+                cartao({ id: '3002', titulo: 'Backend Engineer', empresa: 'Velha', slug: 'velha', data: hojeSp }),
+            },
+    ],
     [/jobPosting\/300\d/, { html: pagina({ empresa: 'Nova', slug: 'nova' }) }],
   ])
-  const vagas = await li.buscar({ fetchFn, dormir: async (ms) => esperas.push(ms), esperaBase: 10, pausaMs: [0, 0], buscas: [{ termo: 'x', local: 'Brazil', geoId: '1' }] })
+  const vagas = await li.buscar({
+    fetchFn,
+    dormir: async (ms) => esperas.push(ms),
+    esperaBase: 10,
+    pausaMs: [0, 0],
+    buscas: [{ termo: 'x', local: 'Brazil', geoId: '1' }],
+  })
   assert.equal(tentativas, 3)
-  assert.deepEqual(vagas.map((v) => v.id), ['linkedin:nova:3001'])
+  assert.deepEqual(
+    vagas.map((v) => v.id),
+    ['linkedin:nova:3001'],
+  )
   assert.ok(esperas.filter((ms) => ms >= 10).length >= 2)
 })
 
 // ---------- resolverResposta ----------
 
 const PERFIL = {
-  nome: 'Fulano de Tal', primeiro_nome: 'Fulano', sobrenome: 'de Tal', email: 'f@example.com', telefone: '+55 11 912345678',
-  linkedin: 'https://linkedin.com/in/x', github: 'https://github.com/x', portfolio: 'https://x.dev', cidade: 'Jundiaí, São Paulo, Brazil', pais: 'Brazil',
-  ingles: 'C2 (Cambridge CPE)', pretensao_salarial: 'por vaga: ...', aceita_contractor: 'yes', precisa_de_visto_ou_sponsorship: 'no, for remote roles performed from Brazil',
-  autorizado_a_trabalhar_eua: 'no', autorizado_a_trabalhar_ue_reino_unido: 'no', aviso_previo_ou_inicio: '2 weeks', so_vagas_remotas: true, parentes_na_empresa: 'no',
+  nome: 'Fulano de Tal',
+  primeiro_nome: 'Fulano',
+  sobrenome: 'de Tal',
+  email: 'f@example.com',
+  telefone: '+55 11 912345678',
+  linkedin: 'https://linkedin.com/in/x',
+  github: 'https://github.com/x',
+  portfolio: 'https://x.dev',
+  cidade: 'Jundiaí, São Paulo, Brazil',
+  pais: 'Brazil',
+  ingles: 'C2 (Cambridge CPE)',
+  pretensao_salarial: 'por vaga: ...',
+  aceita_contractor: 'yes',
+  precisa_de_visto_ou_sponsorship: 'no, for remote roles performed from Brazil',
+  autorizado_a_trabalhar_eua: 'no',
+  autorizado_a_trabalhar_ue_reino_unido: 'no',
+  aviso_previo_ou_inicio: '2 weeks',
+  so_vagas_remotas: true,
+  parentes_na_empresa: 'no',
 }
 
 test('resolverResposta usa o perfil e as respostas, e nunca inventa salário nem anos de experiência', () => {
@@ -226,7 +292,14 @@ test('resolverResposta usa o perfil e as respostas, e nunca inventa salário nem
   assert.equal(r({ tipo: 'radio', rotulo: 'Will you now or in the future require sponsorship?', opcoes: ['Yes', 'No'] }), 'No')
   assert.equal(r({ tipo: 'radio', rotulo: 'Você está autorizado a trabalhar nos Estados Unidos?', opcoes: ['Sim', 'Não'] }), 'Não')
   assert.equal(r({ tipo: 'radio', rotulo: 'Are you legally authorized to work in Brazil?', opcoes: ['Yes', 'No'] }), 'Yes')
-  assert.equal(r({ tipo: 'select', rotulo: 'What is your level of proficiency in English?', opcoes: ['Básico', 'Intermediário', 'Avançado', 'Fluente', 'Nativo ou bilíngue'] }), 'Nativo ou bilíngue')
+  assert.equal(
+    r({
+      tipo: 'select',
+      rotulo: 'What is your level of proficiency in English?',
+      opcoes: ['Básico', 'Intermediário', 'Avançado', 'Fluente', 'Nativo ou bilíngue'],
+    }),
+    'Nativo ou bilíngue',
+  )
   assert.equal(r({ tipo: 'radio', rotulo: 'Are you comfortable working remotely?', opcoes: ['Yes', 'No'] }), 'Yes')
   assert.equal(r({ tipo: 'text', rotulo: 'Notice period (days)' }), '14')
   assert.equal(r({ tipo: 'select', rotulo: 'Gender', opcoes: ['Male', 'Female', 'Prefer not to say'] }), 'Prefer not to say')
@@ -244,7 +317,12 @@ test('resolverResposta usa o perfil e as respostas, e nunca inventa salário nem
 
 // Simula o navegador: cada eval é reconhecido pelo comentário /*sb:...*/ do script.
 /** @param {{ empresas?: string[], botoes?: Record<string, string | boolean | null>, passos?: any[], depoisEnviar?: any }} opcoes */
-function navFalso({ empresas = ['Acme'], botoes = { easy: '[data-sb-easy="1"]' }, passos = [], depoisEnviar = { modal: true, confirmada: true, botoes: {} } } = {}) {
+function navFalso({
+  empresas = ['Acme'],
+  botoes = { easy: '[data-sb-easy="1"]' },
+  passos = [],
+  depoisEnviar = { modal: true, confirmada: true, botoes: {} },
+} = {}) {
   const log = []
   let iEmpresa = 0
   let iPasso = 0
@@ -279,11 +357,42 @@ function navFalso({ empresas = ['Acme'], botoes = { easy: '[data-sb-easy="1"]' }
   return { nav, log, foiEnviado: () => enviado }
 }
 
-const passoContato = { modal: true, progresso: '1 de 3 páginas', texto: 'Contact info', campos: [{ tipo: 'tel', rotulo: 'Mobile phone number*', obrigatorio: true, seletor: '#tel', valor: '' }], botoes: { avancar: '#avancar' }, erros: [] }
-const passoCurriculo = { modal: true, progresso: '2 de 3 páginas', texto: 'Resume* Carregar currículo', curriculo: { selecionado: 'resume-ptbr.pdf', opcoes: ['resume-ptbr.pdf'] }, podeCarregar: true, campos: [{ tipo: 'radio', rotulo: '', opcoes: ['resume-ptbr.pdf'], alvos: {}, valor: 'resume-ptbr.pdf' }], botoes: { avancar: '#avancar2' }, erros: [] }
-const passoRevisao = { modal: true, progresso: '3 de 3 páginas', texto: 'Revise sua candidatura', campos: [], botoes: { enviar: '#enviar' }, seguir: { marcado: true, seletor: '#seguir' }, erros: [] }
+const passoContato = {
+  modal: true,
+  progresso: '1 de 3 páginas',
+  texto: 'Contact info',
+  campos: [{ tipo: 'tel', rotulo: 'Mobile phone number*', obrigatorio: true, seletor: '#tel', valor: '' }],
+  botoes: { avancar: '#avancar' },
+  erros: [],
+}
+const passoCurriculo = {
+  modal: true,
+  progresso: '2 de 3 páginas',
+  texto: 'Resume* Carregar currículo',
+  curriculo: { selecionado: 'resume-ptbr.pdf', opcoes: ['resume-ptbr.pdf'] },
+  podeCarregar: true,
+  campos: [{ tipo: 'radio', rotulo: '', opcoes: ['resume-ptbr.pdf'], alvos: {}, valor: 'resume-ptbr.pdf' }],
+  botoes: { avancar: '#avancar2' },
+  erros: [],
+}
+const passoRevisao = {
+  modal: true,
+  progresso: '3 de 3 páginas',
+  texto: 'Revise sua candidatura',
+  campos: [],
+  botoes: { enviar: '#enviar' },
+  seguir: { marcado: true, seletor: '#seguir' },
+  erros: [],
+}
 const passosFelizes = () => [{ ...passoContato }, { ...passoCurriculo }, { ...passoRevisao }]
-const VAGA = { id: 'linkedin:acme:4482617482', ats: 'linkedin', empresa: 'Acme', slug: 'acme', titulo: 'Backend Engineer', url: 'https://www.linkedin.com/jobs/view/4482617482/' }
+const VAGA = {
+  id: 'linkedin:acme:4482617482',
+  ats: 'linkedin',
+  empresa: 'Acme',
+  slug: 'acme',
+  titulo: 'Backend Engineer',
+  url: 'https://www.linkedin.com/jobs/view/4482617482/',
+}
 const clicouEnviar = (log) => log.some((a) => a[0] === 'click' && a[1] === '#enviar')
 
 test('enviar recusa a Greenlegis pelo nome da vaga, sem nem abrir o navegador', async () => {
@@ -349,18 +458,34 @@ test('enviar de verdade clica em enviar, registra e respeita o teto diário', as
   assert.equal(repetida.resultado, 'recusada')
   // teto: com 1 enviada hoje e teto 1, a próxima é recusada sem abrir o navegador
   const outra = navFalso({ passos: passosFelizes() })
-  const noTeto = await li.enviar({ ...VAGA, id: 'linkedin:beta:999', slug: 'beta', empresa: 'Beta', url: 'https://www.linkedin.com/jobs/view/999/' }, { curriculoPdf: PDF, perfil: PERFIL, teto: 1, nav: outra.nav, dormir: semPausa })
+  const noTeto = await li.enviar(
+    { ...VAGA, id: 'linkedin:beta:999', slug: 'beta', empresa: 'Beta', url: 'https://www.linkedin.com/jobs/view/999/' },
+    { curriculoPdf: PDF, perfil: PERFIL, teto: 1, nav: outra.nav, dormir: semPausa },
+  )
   assert.equal(noTeto.resultado, 'recusada')
   assert.match(noTeto.detalhes.motivo, /teto/)
   assert.equal(outra.log.length, 0)
 })
 
 test('enviar devolve erro-campos com a lista quando há pergunta obrigatória sem resposta', async () => {
-  const pergunta = { modal: true, progresso: '3 de 4 páginas', texto: 'Additional Questions', campos: [{ tipo: 'text', rotulo: 'How many years of work experience do you have with Python?*', obrigatorio: true, seletor: '#anos', valor: '' }, { tipo: 'textarea', rotulo: 'Cover letter', obrigatorio: false, seletor: '#carta', valor: '' }], botoes: { revisar: '#revisar' }, erros: [] }
+  const pergunta = {
+    modal: true,
+    progresso: '3 de 4 páginas',
+    texto: 'Additional Questions',
+    campos: [
+      { tipo: 'text', rotulo: 'How many years of work experience do you have with Python?*', obrigatorio: true, seletor: '#anos', valor: '' },
+      { tipo: 'textarea', rotulo: 'Cover letter', obrigatorio: false, seletor: '#carta', valor: '' },
+    ],
+    botoes: { revisar: '#revisar' },
+    erros: [],
+  }
   const falso = navFalso({ passos: [{ ...passoContato }, { ...passoCurriculo }, pergunta, { ...passoRevisao }] })
   const saida = await li.enviar(VAGA, { curriculoPdf: PDF, perfil: PERFIL, nav: falso.nav, dormir: semPausa })
   assert.equal(saida.resultado, 'erro-campos')
-  assert.deepEqual(saida.detalhes.faltando.map((f) => f.rotulo), ['How many years of work experience do you have with Python?'])
+  assert.deepEqual(
+    saida.detalhes.faltando.map((f) => f.rotulo),
+    ['How many years of work experience do you have with Python?'],
+  )
   assert.equal(clicouEnviar(falso.log), false)
   assert.ok(!falso.log.some((a) => a[0] === 'fill' && a[1] === '#anos'), 'não inventa resposta')
 })

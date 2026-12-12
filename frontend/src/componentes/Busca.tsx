@@ -12,7 +12,16 @@ import { LogoEmpresa } from './Empresa'
 import { EtiquetaEtapa } from './Etiquetas'
 
 const MAXIMO = 6
-const TELAS: [Rota, string][] = [['hoje', 'Hoje'], ['candidaturas', 'Candidaturas'], ['fila', 'Fila do robô'], ['agenda', 'Agenda'], ['analises', 'Análises'], ['mentor', 'Mentor IA'], ['integracoes', 'Integrações'], ['perfil', 'Perfil e currículo']]
+const TELAS: [Rota, string][] = [
+  ['hoje', 'Hoje'],
+  ['candidaturas', 'Candidaturas'],
+  ['fila', 'Fila do robô'],
+  ['agenda', 'Agenda'],
+  ['analises', 'Análises'],
+  ['mentor', 'Mentor IA'],
+  ['integracoes', 'Integrações'],
+  ['perfil', 'Perfil e currículo'],
+]
 
 export function Busca() {
   const [aberta, setAberta] = useState(false)
@@ -48,7 +57,11 @@ export function Busca() {
         if (e.key === 'Escape') fechar()
       }}
     >
-      <div ref={caixa} data-animar className="flex h-12 items-center gap-3 rounded-full bg-cartao px-4 transition-shadow focus-within:shadow-[0_0_0_2px_var(--marca)]">
+      <div
+        ref={caixa}
+        data-animar
+        className="flex h-12 items-center gap-3 rounded-full bg-cartao px-4 transition-shadow focus-within:shadow-[0_0_0_2px_var(--marca)]"
+      >
         <Animado icone={SearchIcon} className="size-[18px] shrink-0 text-apagado" />
         <Command.Input
           ref={campo}
@@ -93,9 +106,18 @@ function Resultados({ busca, fechar, origem }: { busca: string; fechar(): void; 
   const empresas = achadas.length > 0 && (
     <Command.Group heading={vazio ? 'Últimas candidaturas' : 'Candidaturas'}>
       {achadas.map((c) => (
-        <Command.Item key={c.id} value={c.id} onSelect={() => { fechar(); abrir({ tipo: 'candidatura', id: c.id }, origem()) }}>
+        <Command.Item
+          key={c.id}
+          value={c.id}
+          onSelect={() => {
+            fechar()
+            abrir({ tipo: 'candidatura', id: c.id }, origem())
+          }}
+        >
           <LogoEmpresa nome={c.empresa} className="size-8 rounded-[10px] text-sm" />
-          <span className="min-w-0 flex-1 truncate"><b className="font-semibold">{c.empresa}</b> <span className="text-apagado">{c.cargo}</span></span>
+          <span className="min-w-0 flex-1 truncate">
+            <b className="font-semibold">{c.empresa}</b> <span className="text-apagado">{c.cargo}</span>
+          </span>
           <EtiquetaEtapa etapa={c.etapa} />
         </Command.Item>
       ))}
@@ -107,7 +129,18 @@ function Resultados({ busca, fechar, origem }: { busca: string; fechar(): void; 
       <Command.Empty className="py-10 text-center text-apagado">Nada com esse nome.</Command.Empty>
       {telas.length > 0 && !vazio && (
         <Command.Group heading="Telas">
-          {telas.map(([rota, nome]) => <Command.Item key={rota} value={`tela-${rota}`} onSelect={() => { fechar(); irPara(rota) }}>{nome}</Command.Item>)}
+          {telas.map(([rota, nome]) => (
+            <Command.Item
+              key={rota}
+              value={`tela-${rota}`}
+              onSelect={() => {
+                fechar()
+                irPara(rota)
+              }}
+            >
+              {nome}
+            </Command.Item>
+          ))}
         </Command.Group>
       )}
       {empresas}

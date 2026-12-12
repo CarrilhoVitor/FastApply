@@ -22,7 +22,10 @@ export function responderMentor(pergunta: string, { ats, taxas, totalVagas }: Co
   if (/\b(ats|nota|curriculo|score)\b/.test(texto)) {
     const piores = [...ats.criterios].filter((c) => c.pontos < c.maximo).sort((a, b) => b.maximo - b.pontos - (a.maximo - a.pontos))
     if (piores.length === 0) return `Sua nota é ${ats.nota}. Não achei nada para arrumar.`
-    return `Sua nota é ${ats.nota} de 100. Comece por aqui:\n${piores.slice(0, 3).map((c) => `• ${c.nome} (dá para ganhar ${c.maximo - c.pontos}): ${c.dica}`).join('\n')}`
+    return `Sua nota é ${ats.nota} de 100. Comece por aqui:\n${piores
+      .slice(0, 3)
+      .map((c) => `• ${c.nome} (dá para ganhar ${c.maximo - c.pontos}): ${c.dica}`)
+      .join('\n')}`
   }
 
   if (/\b(onde|plataforma|respondem|linkedin|gupy|site)\b/.test(texto)) {
@@ -37,7 +40,10 @@ export function responderMentor(pergunta: string, { ats, taxas, totalVagas }: Co
   }
 
   if (/\b(gap|gaps|falta|faltam|faltando|lacuna|lacunas|fraco|fracos|melhorar)\b/.test(texto)) {
-    return `Comparei seu currículo com ${totalVagas} vagas. Seus maiores gaps:\n${ats.lacunas.slice(0, 4).map((l) => `• ${l.palavra}: pedida em ${porcento(l.parte)} das vagas`).join('\n')}\nJá você manda bem em ${lista(ats.presentes.slice(0, 3).map((l) => l.palavra))}.`
+    return `Comparei seu currículo com ${totalVagas} vagas. Seus maiores gaps:\n${ats.lacunas
+      .slice(0, 4)
+      .map((l) => `• ${l.palavra}: pedida em ${porcento(l.parte)} das vagas`)
+      .join('\n')}\nJá você manda bem em ${lista(ats.presentes.slice(0, 3).map((l) => l.palavra))}.`
   }
 
   return 'Essa eu ainda não sei. Posso falar dos seus gaps, da nota de ATS, do que estudar primeiro ou de uma tecnologia (tente "e Kubernetes?").'

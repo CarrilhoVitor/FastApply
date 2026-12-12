@@ -4,18 +4,18 @@ Núcleo da candidatura automática, extraído do Second Brain em 2026-10-27. Só
 
 ## O que tem
 
-| Pasta | Faz |
-|---|---|
-| `vagas/vagas.mjs` | Busca vagas remotas nos ATS (Ashby, Greenhouse, Lever, Workable, SmartRecruiters, Recruitee, Teamtailor), filtra, deduplica e grava o dia em `VAGAS_DIR` |
-| `vagas/fontes/linkedin.mjs` | LinkedIn: busca pública e envio pela Candidatura simplificada (navegador logado) |
-| `vagas/fontes/gupy.mjs` | Gupy: busca pela API pública e envio pelo navegador logado |
-| `vagas/fontes/comum.mjs` | Normalização de empresa, bloqueio e leitura de descrições |
-| `vagas/candidatar.mjs` | Lê o formulário da vaga, sugere respostas de `respostas.json`, valida e envia; trava contra envio duplicado; captcha assistido |
-| `vagas/adiar.mjs` | Lista de vagas adiadas (captcha, pergunta aberta) com as respostas prontas |
-| `curriculo/camaleao.mjs` | Currículo camaleão: reescreve o `.tex` base para a vaga com um agente, valida que nada foi inventado (contra `fatos.txt`) e compila o PDF com o Tectonic |
-| `navegador/` | `nav`: agent-browser com perfil persistente do Chrome por serviço; `tela-*`: tela remota (noVNC) para login e captcha |
-| `AGENTS.md` | O procedimento completo que o agente segue (rotina de busca e de candidatura) |
-| `docs/` | Notas do currículo camaleão e do navegador |
+| Pasta                       | Faz                                                                                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vagas/vagas.mjs`           | Busca vagas remotas nos ATS (Ashby, Greenhouse, Lever, Workable, SmartRecruiters, Recruitee, Teamtailor), filtra, deduplica e grava o dia em `VAGAS_DIR` |
+| `vagas/fontes/linkedin.mjs` | LinkedIn: busca pública e envio pela Candidatura simplificada (navegador logado)                                                                         |
+| `vagas/fontes/gupy.mjs`     | Gupy: busca pela API pública e envio pelo navegador logado                                                                                               |
+| `vagas/fontes/comum.mjs`    | Normalização de empresa, bloqueio e leitura de descrições                                                                                                |
+| `vagas/candidatar.mjs`      | Lê o formulário da vaga, sugere respostas de `respostas.json`, valida e envia; trava contra envio duplicado; captcha assistido                           |
+| `vagas/adiar.mjs`           | Lista de vagas adiadas (captcha, pergunta aberta) com as respostas prontas                                                                               |
+| `curriculo/camaleao.mjs`    | Currículo camaleão: reescreve o `.tex` base para a vaga com um agente, valida que nada foi inventado (contra `fatos.txt`) e compila o PDF com o Tectonic |
+| `navegador/`                | `nav`: agent-browser com perfil persistente do Chrome por serviço; `tela-*`: tela remota (noVNC) para login e captcha                                    |
+| `AGENTS.md`                 | O procedimento completo que o agente segue (rotina de busca e de candidatura)                                                                            |
+| `docs/`                     | Notas do currículo camaleão e do navegador                                                                                                               |
 
 ## Rodar
 

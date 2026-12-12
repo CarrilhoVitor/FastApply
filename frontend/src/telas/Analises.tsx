@@ -10,7 +10,11 @@ import { useLoja } from '@/estado/loja'
 import { diasEntre } from '@/lib/datas'
 
 const SEMANAS = 17
-const PERIODOS = [{ value: '30', label: '30 dias' }, { value: '60', label: '60 dias' }, { value: 'tudo', label: 'Tudo' }] as const
+const PERIODOS = [
+  { value: '30', label: '30 dias' },
+  { value: '60', label: '60 dias' },
+  { value: 'tudo', label: 'Tudo' },
+] as const
 type Periodo = (typeof PERIODOS)[number]['value']
 const PORCENTO: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 0 }
 const PORCENTO_FINO: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 1 }
@@ -20,7 +24,10 @@ const porcento = new Intl.NumberFormat('pt-BR', PORCENTO)
 export default function Analises() {
   const candidaturas = useLoja((s) => s.candidaturas)
   const [periodo, setPeriodo] = useState<Periodo>('tudo')
-  const recorte = useMemo(() => (periodo === 'tudo' ? candidaturas : candidaturas.filter((c) => diasEntre(c.enviadaEm, Date.now()) < Number(periodo))), [candidaturas, periodo])
+  const recorte = useMemo(
+    () => (periodo === 'tudo' ? candidaturas : candidaturas.filter((c) => diasEntre(c.enviadaEm, Date.now()) < Number(periodo))),
+    [candidaturas, periodo],
+  )
   const numeros = useMemo(() => resumo(recorte), [recorte])
   const plataformas = useMemo(() => taxaPorPlataforma(recorte), [recorte])
   const aderencias = useMemo(() => taxaPorAderencia(recorte), [recorte])
@@ -30,7 +37,11 @@ export default function Analises() {
   const melhor = plataformas.reduce((a, b) => (b.value > a.value ? b : a))
 
   return (
-    <Pagina titulo={melhor.value > 0 ? `${melhor.label} é onde mais te chamam` : 'Ainda sem respostas neste período'} texto={melhor.value > 0 ? `${porcento.format(melhor.value)} das candidaturas de lá passam para a triagem.` : undefined} acao={<SegmentedPicker label="Período" value={periodo} onChange={setPeriodo} options={[...PERIODOS]} />}>
+    <Pagina
+      titulo={melhor.value > 0 ? `${melhor.label} é onde mais te chamam` : 'Ainda sem respostas neste período'}
+      texto={melhor.value > 0 ? `${porcento.format(melhor.value)} das candidaturas de lá passam para a triagem.` : undefined}
+      acao={<SegmentedPicker label="Período" value={periodo} onChange={setPeriodo} options={[...PERIODOS]} />}
+    >
       <div className="grid grid-cols-2 gap-3 tom-marca lg:grid-cols-4 [&>*]:min-w-0! max-sm:[&>*]:p-4!">
         <StatCounter label="Enviadas" value={numeros.enviadas} locale="pt-BR" />
         <StatCounter label="Viram triagem" value={numeros.taxaTriagem} format={PORCENTO_FINO} locale="pt-BR" />

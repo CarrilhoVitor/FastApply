@@ -22,7 +22,14 @@ export function Avisos() {
     const desfazer = aviso?.desfazer
     if (!desfazer) return undefined
     return (
-      <button type="button" className="-mr-3 min-h-9 rounded-full px-3 font-semibold underline underline-offset-4" onClick={() => { desfazer(); avisar(null) }}>
+      <button
+        type="button"
+        className="-mr-3 min-h-9 rounded-full px-3 font-semibold underline underline-offset-4"
+        onClick={() => {
+          desfazer()
+          avisar(null)
+        }}
+      >
         Desfazer
       </button>
     )

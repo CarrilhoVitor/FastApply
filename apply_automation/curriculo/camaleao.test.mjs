@@ -4,7 +4,20 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { nomeSeguro as nomeSeguroComum } from '../vagas/fontes/comum.mjs'
-import { descricaoDaVaga, validar, termos, extrairTex, nomeSeguro, idiomaDaVaga, paraCompilar, caminhos, montarPrompt, NOME_PDF, distancia, anosPedidos } from './camaleao.mjs'
+import {
+  descricaoDaVaga,
+  validar,
+  termos,
+  extrairTex,
+  nomeSeguro,
+  idiomaDaVaga,
+  paraCompilar,
+  caminhos,
+  montarPrompt,
+  NOME_PDF,
+  distancia,
+  anosPedidos,
+} from './camaleao.mjs'
 
 const PASTA = process.env.CURRICULO_DIR || join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dados', 'curriculos')
 // Os testes rodam contra o currículo real do usuário (dados/curriculos/base + fatos.txt); sem ele, ficam pulados.
@@ -12,7 +25,11 @@ const TEM = existsSync(join(PASTA, 'base', 'resume-en.tex')) && existsSync(join(
 const test = TEM ? teste : teste.skip
 const ler = (...p) => (TEM ? readFileSync(join(PASTA, ...p), 'utf8') : '')
 // Todo camaleão leva a linha de ferramentas agênticas na tabela de skills; o base ganha a linha para os testes.
-const comAgenticas = (tex) => tex.replace('\\begin{longtable}{p{4cm}p{12cm}}', '\\begin{longtable}{p{4cm}p{12cm}}\n        AI Coding Agents: & \\textbf{Claude}, \\textbf{Claude Code}, \\textbf{Claude Cowork}, \\textbf{Claude Projects}, \\textbf{Codex}. \\\\')
+const comAgenticas = (tex) =>
+  tex.replace(
+    '\\begin{longtable}{p{4cm}p{12cm}}',
+    '\\begin{longtable}{p{4cm}p{12cm}}\n        AI Coding Agents: & \\textbf{Claude}, \\textbf{Claude Code}, \\textbf{Claude Cowork}, \\textbf{Claude Projects}, \\textbf{Codex}. \\\\',
+  )
 const base = comAgenticas(ler('base', 'resume-en.tex'))
 const basePt = comAgenticas(ler('base', 'resume-ptbr.tex'))
 const fatos = ler('fatos.txt')
@@ -60,7 +77,10 @@ test('termos lê negrito e a tabela de skills', () => {
 })
 
 test('extrairTex tira cercas e texto em volta', () => {
-  assert.equal(extrairTex('Aqui está:\n```latex\n\\input{preamble}\n\\begin{document}\nx\n\\end{document}\n```'), '\\input{preamble}\n\\begin{document}\nx\n\\end{document}\n')
+  assert.equal(
+    extrairTex('Aqui está:\n```latex\n\\input{preamble}\n\\begin{document}\nx\n\\end{document}\n```'),
+    '\\input{preamble}\n\\begin{document}\nx\n\\end{document}\n',
+  )
   assert.equal(extrairTex('sem latex'), null)
 })
 
@@ -74,12 +94,23 @@ test('nomes, caminhos, idioma e travessão', () => {
 })
 
 test('o prompt leva fatos, base, vaga e os erros da tentativa anterior', () => {
-  const p = montarPrompt({ base: 'BASE', fatos: 'FATOS', vaga: { empresa: 'Acme', titulo: 'AI Engineer' }, descricao: 'DESC', idioma: 'en', erros: ['termo X'], anterior: 'ANT' })
+  const p = montarPrompt({
+    base: 'BASE',
+    fatos: 'FATOS',
+    vaga: { empresa: 'Acme', titulo: 'AI Engineer' },
+    descricao: 'DESC',
+    idioma: 'en',
+    erros: ['termo X'],
+    anterior: 'ANT',
+  })
   for (const parte of ['BASE', 'FATOS', 'Acme', 'AI Engineer', 'DESC', 'termo X', 'ANT', 'NUNCA']) assert.ok(p.includes(parte), parte)
 })
 
 test('contraexemplos do Crivo: empresa extra, termos por pedaço, texto comum, título e anos por extenso', () => {
-  const extra = base.replace('\\textbf{Rede Boa Supermercados}', '\\textbf{Acme Corp} | \\textbf{Software Engineer} \\hfill Jan 2019 - Dec 2019\n\\begin{itemize}\n\\item x\n\\end{itemize}\n    \\textbf{Rede Boa Supermercados}')
+  const extra = base.replace(
+    '\\textbf{Rede Boa Supermercados}',
+    '\\textbf{Acme Corp} | \\textbf{Software Engineer} \\hfill Jan 2019 - Dec 2019\n\\begin{itemize}\n\\item x\n\\end{itemize}\n    \\textbf{Rede Boa Supermercados}',
+  )
   assert.match(validar(extra, { base, fatos }).join(), /acme corp/)
   for (const termo of ['Java', 'Scala', 'ML', 'Go']) {
     const falso = base.replace('\\textbf{Docker}.', `\\textbf{Docker} and \\textbf{${termo}}.`)
@@ -93,7 +124,9 @@ test('contraexemplos do Crivo: empresa extra, termos por pedaço, texto comum, t
 
 test('não declara tempo de experiência em anos, nem o real', () => {
   for (const frase of ['with 3 years of experience', 'with 2+ years building AI', 'with three years of experience', 'over a decade of experience']) {
-    const erros = validar(base.replace('Full Stack Software Engineer specialized', `Full Stack Software Engineer ${frase} specialized`), { base, fatos }).join('\n')
+    const erros = validar(base.replace('Full Stack Software Engineer specialized', `Full Stack Software Engineer ${frase} specialized`), { base, fatos }).join(
+      '\n',
+    )
     assert.match(erros, /anos|decade/, frase)
   }
 })
@@ -106,7 +139,10 @@ test('distância: anos pedidos e tecnologia principal que ele não tem', () => {
   assert.equal(distancia({ titulo: 'Senior Java Engineer', descricao: '6+ years of experience with Java and Spring Boot' }, corpus).nivel, 'longe')
   assert.equal(distancia({ titulo: 'ML Engineer', descricao: '10+ years of experience in machine learning, Python' }, corpus).nivel, 'longe')
   assert.equal(distancia({ titulo: 'AI Engineer', descricao: '5+ years of experience building with Python, LangChain and RAG' }, corpus).nivel, 'esticada')
-  assert.equal(distancia({ titulo: 'Backend Engineer (Python)', descricao: '2+ years of experience with Python, Django, PostgreSQL and AWS' }, corpus).nivel, 'perto')
+  assert.equal(
+    distancia({ titulo: 'Backend Engineer (Python)', descricao: '2+ years of experience with Python, Django, PostgreSQL and AWS' }, corpus).nivel,
+    'perto',
+  )
   assert.equal(distancia({ titulo: 'Software Engineer', descricao: 'JavaScript and TypeScript, 3 years of experience' }, corpus).nivel, 'perto')
 })
 

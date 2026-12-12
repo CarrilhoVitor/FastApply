@@ -45,7 +45,11 @@ export const FERRAMENTAS_AGENTICAS = ['Claude', 'Claude Code', 'Claude Cowork', 
 // ---------- Nomes ----------
 
 export function nomeSeguro(id) {
-  return String(id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120)
+  return String(id)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 120)
 }
 
 export function caminhos(id) {
@@ -55,7 +59,14 @@ export function caminhos(id) {
 
 // ---------- Análise do LaTeX ----------
 
-const normalizar = (texto) => String(texto).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\\([#&%$_])/g, '$1').replace(/\s+/g, ' ').trim()
+const normalizar = (texto) =>
+  String(texto)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\\([#&%$_])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 export function secoes(tex) {
   return [...String(tex).matchAll(/\\header\{([^}]*)\}/g)].map((m) => m[1].trim())
@@ -73,7 +84,19 @@ export function corpoDaSecao(tex, nome) {
 
 // Linhas com \hfill (empresa | cargo ... datas; escola ... cidade) da seção, normalizadas.
 export function linhasFixas(tex, nome) {
-  return corpoDaSecao(tex, nome).split('\n').filter((l) => l.includes('\\hfill')).map((l) => normalizar(l.replace(/\\\\\s*$/, '').replace(/\\(textbf|text|underline|emph)\{/g, '{').replace(/[{}]/g, '').replace(/\\(hfill|vspace\*?\{[^}]*\})/g, ' ').replace(/[–—]|--/g, '-')))
+  return corpoDaSecao(tex, nome)
+    .split('\n')
+    .filter((l) => l.includes('\\hfill'))
+    .map((l) =>
+      normalizar(
+        l
+          .replace(/\\\\\s*$/, '')
+          .replace(/\\(textbf|text|underline|emph)\{/g, '{')
+          .replace(/[{}]/g, '')
+          .replace(/\\(hfill|vspace\*?\{[^}]*\})/g, ' ')
+          .replace(/[–—]|--/g, '-'),
+      ),
+    )
 }
 
 // Termos que o recrutador lê como competência: o que está em negrito e os itens da tabela de skills.
@@ -81,31 +104,170 @@ export function termos(tex) {
   const corpo = String(tex).split('\\begin{document}')[1] ?? ''
   const negrito = [...corpo.matchAll(/\\textbf\{([^{}]*)\}/g)].map((m) => m[1])
   const tabela = (corpo.match(/\\begin\{longtable\}[\s\S]*?\\end\{longtable\}/) ?? [''])[0]
-  const itens = tabela.split('\n').filter((l) => l.includes('&')).flatMap((l) => l.split(/(?<!\\)&/).slice(1).join(' ').replace(/\\\\/g, '').split(','))
-  return [...negrito, ...itens].map((t) => t.replace(/\\[a-z]+\{?/gi, ' ').replace(/[{}.]+$/g, '').replace(/[{}]/g, '').trim()).filter((t) => t && /[a-z]/i.test(t))
+  const itens = tabela
+    .split('\n')
+    .filter((l) => l.includes('&'))
+    .flatMap((l) =>
+      l
+        .split(/(?<!\\)&/)
+        .slice(1)
+        .join(' ')
+        .replace(/\\\\/g, '')
+        .split(','),
+    )
+  return [...negrito, ...itens]
+    .map((t) =>
+      t
+        .replace(/\\[a-z]+\{?/gi, ' ')
+        .replace(/[{}.]+$/g, '')
+        .replace(/[{}]/g, '')
+        .trim(),
+    )
+    .filter((t) => t && /[a-z]/i.test(t))
 }
 
 export function numeros(tex, { inteiro = false } = {}) {
-  const corpo = (inteiro ? String(tex) : String(tex).split('\\begin{document}')[1] ?? '').replace(/\\(vspace|hspace)\*?\{[^}]*\}/g, '').replace(/\\itemsep\s*-?\d+pt/g, '').replace(/\{p\{\d+cm\}p\{\d+cm\}\}/g, '').replace(/\\href\{[^}]*\}/g, '')
+  const corpo = (inteiro ? String(tex) : (String(tex).split('\\begin{document}')[1] ?? ''))
+    .replace(/\\(vspace|hspace)\*?\{[^}]*\}/g, '')
+    .replace(/\\itemsep\s*-?\d+pt/g, '')
+    .replace(/\{p\{\d+cm\}p\{\d+cm\}\}/g, '')
+    .replace(/\\href\{[^}]*\}/g, '')
   return [...corpo.matchAll(/\d+(?:[.,]\d+)*/g)].map((m) => m[0])
 }
 
 // Palavras do corpus (base + fatos), para comparar palavra inteira: "Java" não pode passar por causa de "JavaScript".
 export function palavrasDe(texto) {
-  return new Set(normalizar(texto).replace(/\\[a-z]+/g, ' ').split(/[^a-z0-9#+]+/).filter(Boolean))
+  return new Set(
+    normalizar(texto)
+      .replace(/\\[a-z]+/g, ' ')
+      .split(/[^a-z0-9#+]+/)
+      .filter(Boolean),
+  )
 }
 
-const VAZIAS = new Set(['and', 'with', 'the', 'for', 'of', 'in', 'on', 'e', 'com', 'de', 'da', 'do', 'em', 'over', 'using', 'via', 'to', 'a', 'an', 'as', 'by', 'from', 'into', 'at', 'na', 'no', 'os', 'para', 'por', 'um', 'uma'])
+const VAZIAS = new Set([
+  'and',
+  'with',
+  'the',
+  'for',
+  'of',
+  'in',
+  'on',
+  'e',
+  'com',
+  'de',
+  'da',
+  'do',
+  'em',
+  'over',
+  'using',
+  'via',
+  'to',
+  'a',
+  'an',
+  'as',
+  'by',
+  'from',
+  'into',
+  'at',
+  'na',
+  'no',
+  'os',
+  'para',
+  'por',
+  'um',
+  'uma',
+])
 
 // Termo coberto pelo base ou pelos fatos: todas as palavras significativas presentes como palavra inteira.
 export function termoConhecido(termo, palavras) {
-  const lista = normalizar(termo).replace(/\\[a-z]+/g, ' ').split(/[^a-z0-9#+]+/).filter((p) => p && !VAZIAS.has(p))
+  const lista = normalizar(termo)
+    .replace(/\\[a-z]+/g, ' ')
+    .split(/[^a-z0-9#+]+/)
+    .filter((p) => p && !VAZIAS.has(p))
   return lista.length === 0 || lista.every((p) => palavras.has(p) || /^\d+$/.test(p))
 }
 
 // Tecnologias e senioridade que costumam aparecer em vaga e que o candidato não tem: vigiadas no texto inteiro,
 // não só no negrito. Só valem se estiverem no base ou nos fatos.
-export const VIGIADAS = ['mlops', 'kubernetes', 'k8s', 'kafka', 'java', 'scala', 'spark', 'hadoop', 'airflow', 'mlflow', 'kubeflow', 'vertex ai', 'sagemaker', 'terraform', 'ansible', 'gcp', 'google cloud', 'bigquery', 'snowflake', 'databricks', 'dbt', 'redis', 'elasticsearch', 'rabbitmq', 'graphql', 'grpc', 'pytorch', 'tensorflow', 'keras', 'scikit-learn', 'hugging face', 'langgraph', 'llamaindex', 'crewai', 'autogen', 'pinecone', 'weaviate', 'pgvector', 'vector database', 'fine-tuning', 'fine-tuned', 'rust', 'ruby', 'rails', 'php', 'laravel', 'angular', 'vue', 'svelte', 'flutter', 'swift', 'kotlin', 'elixir', 'c++', 'spring', 'dynamodb', 'cassandra', 'feature store', 'feature stores', 'chalk', 'a/b testing', 'recommendation system', 'recommendation systems', 'deep learning', 'nlp', 'senior', 'sênior', 'staff', 'principal', 'architect', 'arquiteto', 'tech lead', 'team lead', 'head of', 'manager', 'gerente']
+export const VIGIADAS = [
+  'mlops',
+  'kubernetes',
+  'k8s',
+  'kafka',
+  'java',
+  'scala',
+  'spark',
+  'hadoop',
+  'airflow',
+  'mlflow',
+  'kubeflow',
+  'vertex ai',
+  'sagemaker',
+  'terraform',
+  'ansible',
+  'gcp',
+  'google cloud',
+  'bigquery',
+  'snowflake',
+  'databricks',
+  'dbt',
+  'redis',
+  'elasticsearch',
+  'rabbitmq',
+  'graphql',
+  'grpc',
+  'pytorch',
+  'tensorflow',
+  'keras',
+  'scikit-learn',
+  'hugging face',
+  'langgraph',
+  'llamaindex',
+  'crewai',
+  'autogen',
+  'pinecone',
+  'weaviate',
+  'pgvector',
+  'vector database',
+  'fine-tuning',
+  'fine-tuned',
+  'rust',
+  'ruby',
+  'rails',
+  'php',
+  'laravel',
+  'angular',
+  'vue',
+  'svelte',
+  'flutter',
+  'swift',
+  'kotlin',
+  'elixir',
+  'c++',
+  'spring',
+  'dynamodb',
+  'cassandra',
+  'feature store',
+  'feature stores',
+  'chalk',
+  'a/b testing',
+  'recommendation system',
+  'recommendation systems',
+  'deep learning',
+  'nlp',
+  'senior',
+  'sênior',
+  'staff',
+  'principal',
+  'architect',
+  'arquiteto',
+  'tech lead',
+  'team lead',
+  'head of',
+  'manager',
+  'gerente',
+]
 
 function escaparRegex(texto) {
   return texto.replace(/[.*+?^$()|[\]\\/{}]/g, (c) => `\\${c}`)
@@ -122,14 +284,96 @@ export function vigiadasInventadas(tex, corpusNormalizado) {
 }
 
 // O subtítulo abaixo do nome só pode usar estas palavras (título coerente com os fatos, sem senioridade).
-export const PALAVRAS_DO_TITULO = new Set(['software', 'engineer', 'developer', 'full', 'stack', 'full-stack', 'backend', 'back-end', 'back', 'end', 'frontend', 'front-end', 'front', 'ai', 'ia', 'python', 'applications', 'application', 'llm', 'llms', 'agents', 'agent', 'agentic', 'mobile', 'react', 'native', 'web', 'platform', 'generative', 'genai', 'product', 'engenheiro', 'engenheira', 'desenvolvedor', 'de', 'e', 'and', 'em', 'com', 'automation', 'automacao', 'automations', 'typescript', 'node.js', 'apis', 'api', 'cloud', 'aws', 'multi-agent', 'systems', 'sistemas', 'integration', 'integrations', 'integracao'])
+export const PALAVRAS_DO_TITULO = new Set([
+  'software',
+  'engineer',
+  'developer',
+  'full',
+  'stack',
+  'full-stack',
+  'backend',
+  'back-end',
+  'back',
+  'end',
+  'frontend',
+  'front-end',
+  'front',
+  'ai',
+  'ia',
+  'python',
+  'applications',
+  'application',
+  'llm',
+  'llms',
+  'agents',
+  'agent',
+  'agentic',
+  'mobile',
+  'react',
+  'native',
+  'web',
+  'platform',
+  'generative',
+  'genai',
+  'product',
+  'engenheiro',
+  'engenheira',
+  'desenvolvedor',
+  'de',
+  'e',
+  'and',
+  'em',
+  'com',
+  'automation',
+  'automacao',
+  'automations',
+  'typescript',
+  'node.js',
+  'apis',
+  'api',
+  'cloud',
+  'aws',
+  'multi-agent',
+  'systems',
+  'sistemas',
+  'integration',
+  'integrations',
+  'integracao',
+])
 
 export function subtitulo(tex) {
   const m = String(tex).match(/\\Huge[^\n]*\n[\s\S]*?\\\s\{([^}]*)\}/)
   return m ? m[1].trim() : null
 }
 
-const POR_EXTENSO = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, dois: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, doze: 12, quinze: 15, vinte: 20 }
+const POR_EXTENSO = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  fifteen: 15,
+  twenty: 20,
+  dois: 2,
+  tres: 3,
+  quatro: 4,
+  cinco: 5,
+  seis: 6,
+  sete: 7,
+  oito: 8,
+  nove: 9,
+  dez: 10,
+  doze: 12,
+  quinze: 15,
+  vinte: 20,
+}
 
 export function anosDeclarados(tex) {
   const corpo = normalizar(String(tex).split('\\begin{document}')[1] ?? '')
@@ -146,8 +390,10 @@ export function validar(tex, { base, fatos, paginas = null, paginasBase = null }
   const erros = []
   const texto = String(tex)
   if (!/^\s*(%.*\n\s*)*\\input\{preamble\}/.test(texto)) erros.push('o arquivo tem de começar com \\input{preamble} (comentários antes podem)')
-  if (!texto.includes('\\begin{document}') || !texto.trim().endsWith('\\end{document}')) erros.push('falta \\begin{document} ou o arquivo não termina em \\end{document}')
-  if (/\\usepackage|\\documentclass|\\newcommand|\\def\\/.test(texto.split('\\begin{document}')[0].replace('\\input{preamble}', ''))) erros.push('não mude o preâmbulo: nada de \\usepackage, \\documentclass ou \\newcommand')
+  if (!texto.includes('\\begin{document}') || !texto.trim().endsWith('\\end{document}'))
+    erros.push('falta \\begin{document} ou o arquivo não termina em \\end{document}')
+  if (/\\usepackage|\\documentclass|\\newcommand|\\def\\/.test(texto.split('\\begin{document}')[0].replace('\\input{preamble}', '')))
+    erros.push('não mude o preâmbulo: nada de \\usepackage, \\documentclass ou \\newcommand')
   const extras = new Set(['certifications', 'certificacoes', 'certificações'])
   const doBase = new Set(secoes(base).map(normalizar))
   for (const s of secoes(texto)) if (!doBase.has(normalizar(s)) && !extras.has(normalizar(s))) erros.push(`seção nova não permitida: ${s}`)
@@ -155,8 +401,10 @@ export function validar(tex, { base, fatos, paginas = null, paginasBase = null }
   for (const s of secoes(base).filter((n) => /experi|educa|forma/i.test(n))) {
     const nossas = linhasFixas(texto, s)
     const doBaseLinhas = linhasFixas(base, s)
-    for (const linha of doBaseLinhas) if (!nossas.includes(linha)) erros.push(`em ${s}, a linha "${linha}" (empresa/cargo/datas ou formação) tem de ficar idêntica ao base`)
-    for (const linha of nossas) if (!doBaseLinhas.includes(linha)) erros.push(`em ${s}, a linha "${linha}" não existe no base: não crie empresa, cargo ou formação`)
+    for (const linha of doBaseLinhas)
+      if (!nossas.includes(linha)) erros.push(`em ${s}, a linha "${linha}" (empresa/cargo/datas ou formação) tem de ficar idêntica ao base`)
+    for (const linha of nossas)
+      if (!doBaseLinhas.includes(linha)) erros.push(`em ${s}, a linha "${linha}" não existe no base: não crie empresa, cargo ou formação`)
   }
   const corpusNormalizado = normalizar(`${base}\n${fatos}`)
   const palavras = palavrasDe(`${base}\n${fatos}`)
@@ -166,8 +414,13 @@ export function validar(tex, { base, fatos, paginas = null, paginasBase = null }
   if (vigiadas.length) erros.push(`o texto cita o que o candidato não tem (tire de todo o currículo, inclusive resumo e título): ${vigiadas.join(', ')}`)
   const titulo = subtitulo(texto)
   if (titulo != null) {
-    const fora = normalizar(titulo).split(/[^a-z0-9.+-]+/).filter((p) => p && !PALAVRAS_DO_TITULO.has(p))
-    if (fora.length) erros.push(`o subtítulo "${titulo}" usa palavras fora do permitido (${fora.join(', ')}); use algo como "AI Engineer", "Backend Engineer" ou "Full-Stack Developer", sem senioridade`)
+    const fora = normalizar(titulo)
+      .split(/[^a-z0-9.+-]+/)
+      .filter((p) => p && !PALAVRAS_DO_TITULO.has(p))
+    if (fora.length)
+      erros.push(
+        `o subtítulo "${titulo}" usa palavras fora do permitido (${fora.join(', ')}); use algo como "AI Engineer", "Backend Engineer" ou "Full-Stack Developer", sem senioridade`,
+      )
   }
   const numsCorpus = new Set(numeros(`${base}\n${fatos}`, { inteiro: true }).map((n) => n.replace(/,/g, '')))
   const inventados = [...new Set(numeros(texto).filter((n) => !numsCorpus.has(n.replace(/,/g, ''))))]
@@ -175,21 +428,38 @@ export function validar(tex, { base, fatos, paginas = null, paginasBase = null }
   for (const a of anosDeclarados(texto)) erros.push(`"${a}": não declare tempo de experiência em anos (nem o real); mostre o que foi entregue`)
   const tabela = (texto.match(/\\begin\{longtable\}[\s\S]*?\\end\{longtable\}/) ?? [''])[0]
   const ausentes = FERRAMENTAS_AGENTICAS.filter((f) => !apareceComoPalavra(normalizar(f), normalizar(tabela.replace(/\\textbf\{/g, '{').replace(/[{}]/g, ''))))
-  if (ausentes.length) erros.push(`a tabela de Skills precisa de uma linha de ferramentas agênticas de código em negrito com ${FERRAMENTAS_AGENTICAS.join(', ')}; faltou: ${ausentes.join(', ')}`)
-  if (paginas != null && paginasBase != null && paginas > paginasBase) erros.push(`o PDF ficou com ${paginas} páginas; o máximo é ${paginasBase}. Corte bullets menos relevantes.`)
+  if (ausentes.length)
+    erros.push(
+      `a tabela de Skills precisa de uma linha de ferramentas agênticas de código em negrito com ${FERRAMENTAS_AGENTICAS.join(', ')}; faltou: ${ausentes.join(', ')}`,
+    )
+  if (paginas != null && paginasBase != null && paginas > paginasBase)
+    erros.push(`o PDF ficou com ${paginas} páginas; o máximo é ${paginasBase}. Corte bullets menos relevantes.`)
   return erros
 }
 
 // ---------- Vaga ----------
 
-const textoPlano = (html) => String(html ?? '').replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, '\n').replace(/<li[^>]*>/gi, '- ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim()
+const textoPlano = (html) =>
+  String(html ?? '')
+    .replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '- ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*\n+/g, '\n')
+    .trim()
 
 export function vagaDoDia(id) {
   const pasta = join(VAGAS_DIR, 'dias')
   if (!existsSync(pasta)) return null
   for (const arquivo of readdirSync(pasta).sort().reverse()) {
     const lista = JSON.parse(readFileSync(join(pasta, arquivo), 'utf8'))
-    const vaga = (Array.isArray(lista) ? lista : lista.vagas ?? []).find((v) => v.id === id)
+    const vaga = (Array.isArray(lista) ? lista : (lista.vagas ?? [])).find((v) => v.id === id)
     if (vaga) return vaga
   }
   return null
@@ -247,7 +517,8 @@ export function anosPedidos(descricao) {
   let maior = 0
   for (const m of t.matchAll(/(\d+|[a-z]+)\s*\+?\s*(?:(?:-|to|a)\s*\d+\s*\+?\s*)?(?:years?|yrs?|anos?)\b([^.\n]{0,60})/g)) {
     const n = /^\d+$/.test(m[1]) ? Number(m[1]) : POR_EXTENSO[m[1]]
-    if (n && n <= 25 && /experien|hands-on|working|professional|track record|industry|building|developing|de atuacao|atuando/.test(m[2])) maior = Math.max(maior, n)
+    if (n && n <= 25 && /experien|hands-on|working|professional|track record|industry|building|developing|de atuacao|atuando/.test(m[2]))
+      maior = Math.max(maior, n)
   }
   return maior
 }
@@ -256,7 +527,8 @@ export function anosPedidos(descricao) {
 export function distancia({ titulo = '', descricao = '' }, corpus) {
   const corpusNormalizado = normalizar(corpus)
   const tecnologias = VIGIADAS.filter((t) => !SENIORIDADE.has(t))
-  const falta = (texto) => tecnologias.filter((t) => apareceComoPalavra(normalizar(t), normalizar(texto)) && !apareceComoPalavra(normalizar(t), corpusNormalizado))
+  const falta = (texto) =>
+    tecnologias.filter((t) => apareceComoPalavra(normalizar(t), normalizar(texto)) && !apareceComoPalavra(normalizar(t), corpusNormalizado))
   const anos = anosPedidos(descricao)
   const noTitulo = falta(titulo)
   const motivos = []
@@ -297,13 +569,23 @@ NUNCA:
 - Passar de ${idioma === 'pt' ? 'duas páginas' : 'two pages'}.
 
 FORMATO: responda SÓ com o arquivo .tex completo, começando em \\input{preamble} e terminando em \\end{document}, sem cercas de código nem comentários fora do LaTeX. Escape & % $ # _ no texto. Escreva em ${idioma === 'pt' ? 'português do Brasil' : 'inglês'}, no mesmo estilo do base.`
-  const partes = [regras, `\n=== FATOS VERIFICADOS ===\n${fatos}`, `\n=== CURRÍCULO BASE (${idioma === 'pt' ? 'resume-ptbr.tex' : 'resume-en.tex'}) ===\n${base}`, `\n=== VAGA ===\nEmpresa: ${vaga.empresa ?? ''}\nCargo: ${vaga.titulo ?? ''}\nLocal: ${vaga.local ?? ''}\n\n${descricao}`]
-  if (erros.length) partes.push(`\n=== SUA VERSÃO ANTERIOR FOI RECUSADA PELA VALIDAÇÃO ===\nCorrija estes pontos e devolva o arquivo inteiro de novo:\n- ${erros.join('\n- ')}\n\nVersão recusada:\n${anterior}`)
+  const partes = [
+    regras,
+    `\n=== FATOS VERIFICADOS ===\n${fatos}`,
+    `\n=== CURRÍCULO BASE (${idioma === 'pt' ? 'resume-ptbr.tex' : 'resume-en.tex'}) ===\n${base}`,
+    `\n=== VAGA ===\nEmpresa: ${vaga.empresa ?? ''}\nCargo: ${vaga.titulo ?? ''}\nLocal: ${vaga.local ?? ''}\n\n${descricao}`,
+  ]
+  if (erros.length)
+    partes.push(
+      `\n=== SUA VERSÃO ANTERIOR FOI RECUSADA PELA VALIDAÇÃO ===\nCorrija estes pontos e devolva o arquivo inteiro de novo:\n- ${erros.join('\n- ')}\n\nVersão recusada:\n${anterior}`,
+    )
   return partes.join('\n')
 }
 
 export function extrairTex(saida) {
-  const texto = String(saida ?? '').replace(/^\s*```(?:latex|tex)?\s*\n/i, '').replace(/\n```\s*$/, '')
+  const texto = String(saida ?? '')
+    .replace(/^\s*```(?:latex|tex)?\s*\n/i, '')
+    .replace(/\n```\s*$/, '')
   const inicio = texto.search(/(%[^\n]*\n\s*)*\\input\{preamble\}/)
   const fim = texto.lastIndexOf('\\end{document}')
   if (inicio < 0 || fim < 0) return null
@@ -316,9 +598,16 @@ function chamarClaude(prompt) {
     let saida = ''
     let erro = ''
     const limite = setTimeout(() => filho.kill('SIGTERM'), 6 * 60 * 1000)
-    filho.stdout.on('data', (d) => { saida += d })
-    filho.stderr.on('data', (d) => { erro += d })
-    filho.on('close', (codigo) => { clearTimeout(limite); codigo === 0 ? resolver(saida) : rejeitar(new Error(`claude saiu com ${codigo}: ${erro.slice(-400)}`)) })
+    filho.stdout.on('data', (d) => {
+      saida += d
+    })
+    filho.stderr.on('data', (d) => {
+      erro += d
+    })
+    filho.on('close', (codigo) => {
+      clearTimeout(limite)
+      codigo === 0 ? resolver(saida) : rejeitar(new Error(`claude saiu com ${codigo}: ${erro.slice(-400)}`))
+    })
     filho.stdin.end(prompt)
   })
 }
@@ -344,9 +633,18 @@ export function compilar(tex, destinoPdf) {
     writeFileSync(join(tmp, 'resume.tex'), paraCompilar(tex))
     mkdirSync(CACHE_TEX, { recursive: true })
     try {
-      execFileSync(TECTONIC, ['-X', 'compile', '--untrusted', 'resume.tex'], { cwd: tmp, stdio: 'pipe', env: { ...process.env, TECTONIC_CACHE_DIR: CACHE_TEX }, timeout: 5 * 60 * 1000 })
+      execFileSync(TECTONIC, ['-X', 'compile', '--untrusted', 'resume.tex'], {
+        cwd: tmp,
+        stdio: 'pipe',
+        env: { ...process.env, TECTONIC_CACHE_DIR: CACHE_TEX },
+        timeout: 5 * 60 * 1000,
+      })
     } catch (e) {
-      const log = String(e.stderr ?? e.message).split('\n').filter((l) => /error|!/i.test(l)).slice(0, 8).join('\n')
+      const log = String(e.stderr ?? e.message)
+        .split('\n')
+        .filter((l) => /error|!/i.test(l))
+        .slice(0, 8)
+        .join('\n')
       return { ok: false, erro: `não compilou: ${log || 'erro desconhecido'}` }
     }
     mkdirSync(join(destinoPdf, '..'), { recursive: true })
@@ -386,7 +684,10 @@ async function lerVaga(id) {
 }
 
 function baseEFatos(idioma) {
-  return { base: readFileSync(join(PASTA, 'base', idioma === 'pt' ? 'resume-ptbr.tex' : 'resume-en.tex'), 'utf8'), fatos: readFileSync(join(PASTA, 'fatos.txt'), 'utf8') }
+  return {
+    base: readFileSync(join(PASTA, 'base', idioma === 'pt' ? 'resume-ptbr.tex' : 'resume-en.tex'), 'utf8'),
+    fatos: readFileSync(join(PASTA, 'fatos.txt'), 'utf8'),
+  }
 }
 
 export async function gerar(id, { forcar = false, vagaPronta = null, alvo = caminhos(id) } = {}) {
@@ -400,25 +701,29 @@ export async function gerar(id, { forcar = false, vagaPronta = null, alvo = cami
   let erros = []
   let anterior = ''
   try {
-  for (let tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
-    const saida = await chamarClaude(montarPrompt({ base, fatos, vaga, descricao, idioma, erros, anterior }))
-    const tex = extrairTex(saida)
-    if (!tex) { erros = ['a resposta não trouxe um .tex completo (de \\input{preamble} a \\end{document})']; anterior = String(saida).slice(0, 4000); continue }
-    erros = validar(tex, { base, fatos })
-    if (!erros.length) {
-      const r = compilar(tex, candidato)
-      if (!r.ok) erros = [r.erro]
-      else erros = validar(tex, { base, fatos, paginas: r.paginas, paginasBase })
+    for (let tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
+      const saida = await chamarClaude(montarPrompt({ base, fatos, vaga, descricao, idioma, erros, anterior }))
+      const tex = extrairTex(saida)
+      if (!tex) {
+        erros = ['a resposta não trouxe um .tex completo (de \\input{preamble} a \\end{document})']
+        anterior = String(saida).slice(0, 4000)
+        continue
+      }
+      erros = validar(tex, { base, fatos })
+      if (!erros.length) {
+        const r = compilar(tex, candidato)
+        if (!r.ok) erros = [r.erro]
+        else erros = validar(tex, { base, fatos, paginas: r.paginas, paginasBase })
+      }
+      if (!erros.length) {
+        mkdirSync(join(alvo.tex, '..'), { recursive: true })
+        renameSync(candidato, alvo.pdf)
+        const cabecalho = `% Currículo camaleão — ${vaga.empresa ?? ''} — ${vaga.titulo ?? ''}\n% Vaga: ${id}${vaga.url ? ` (${vaga.url})` : ''}\n% Gerado em ${new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })} por 04-Bracos/scripts/curriculo/camaleao.mjs a partir de base/${idioma === 'pt' ? 'resume-ptbr' : 'resume-en'}.tex\n`
+        writeFileSync(alvo.tex, cabecalho + tex)
+        return { id, tex: alvo.tex, pdf: alvo.pdf, idioma, tentativas: tentativa, distancia: dist, termos: [...new Set(termos(tex))].slice(0, 40) }
+      }
+      anterior = tex
     }
-    if (!erros.length) {
-      mkdirSync(join(alvo.tex, '..'), { recursive: true })
-      renameSync(candidato, alvo.pdf)
-      const cabecalho = `% Currículo camaleão — ${vaga.empresa ?? ''} — ${vaga.titulo ?? ''}\n% Vaga: ${id}${vaga.url ? ` (${vaga.url})` : ''}\n% Gerado em ${new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })} por 04-Bracos/scripts/curriculo/camaleao.mjs a partir de base/${idioma === 'pt' ? 'resume-ptbr' : 'resume-en'}.tex\n`
-      writeFileSync(alvo.tex, cabecalho + tex)
-      return { id, tex: alvo.tex, pdf: alvo.pdf, idioma, tentativas: tentativa, distancia: dist, termos: [...new Set(termos(tex))].slice(0, 40) }
-    }
-    anterior = tex
-  }
   } finally {
     rmSync(candidato, { force: true })
   }
@@ -433,7 +738,10 @@ function sincronizar() {
   for (const arquivo of ['preamble.tex', 'resume-en.tex', 'resume-ptbr.tex']) {
     const novo = readFileSync(join(tmp, arquivo), 'utf8')
     const destino = join(PASTA, 'base', arquivo)
-    if (!existsSync(destino) || readFileSync(destino, 'utf8') !== novo) { writeFileSync(destino, novo); mudou.push(arquivo) }
+    if (!existsSync(destino) || readFileSync(destino, 'utf8') !== novo) {
+      writeFileSync(destino, novo)
+      mudou.push(arquivo)
+    }
   }
   rmSync(tmp, { recursive: true, force: true })
   rmSync(join(SAIDA, '_base'), { recursive: true, force: true })
@@ -445,7 +753,7 @@ const VAGAS_MJS = join(AQUI, '..', 'vagas', 'vagas.mjs')
 function filaDeVagas() {
   const saida = execFileSync('node', [VAGAS_MJS, 'fila'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
   const dados = JSON.parse(saida)
-  return (Array.isArray(dados) ? dados : dados.fila ?? []).map((v) => v.id ?? v).filter(Boolean)
+  return (Array.isArray(dados) ? dados : (dados.fila ?? [])).map((v) => v.id ?? v).filter(Boolean)
 }
 
 async function processarFila(paralelo) {
@@ -458,7 +766,9 @@ async function processarFila(paralelo) {
       try {
         const r = await gerar(id)
         resultados.push({ id, ok: true, pdf: r.pdf, nivel: r.distancia?.nivel })
-      } catch (e) { resultados.push({ id, ok: false, erro: e.message.slice(0, 300) }) }
+      } catch (e) {
+        resultados.push({ id, ok: false, erro: e.message.slice(0, 300) })
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(paralelo, ids.length) }, trabalhador))
@@ -485,16 +795,25 @@ if (executadoDiretamente()) {
       const pasta = join('/tmp', 'camaleao-teste', nome)
       const vagaPronta = { vaga: { titulo: opcao('--titulo') ?? '', empresa: opcao('--empresa') ?? 'Teste' }, descricao: readFileSync(alvo, 'utf8') }
       imprimir(await gerar(nome, { forcar: true, vagaPronta, alvo: { tex: join(pasta, 'resume.tex'), pdf: join(pasta, NOME_PDF), pasta } }))
-    }
-    else if (comando === 'fila') imprimir(await processarFila(Number(resto[resto.indexOf('--paralelo') + 1]) || (alvo === '--paralelo' ? Number(resto[0]) : 3) || 3))
-    else if (comando === 'pdf' && alvo) { const { pdf } = caminhos(alvo); if (existsSync(pdf)) console.log(pdf); else process.exitCode = 1 }
-    else if (comando === 'validar' && alvo) {
+    } else if (comando === 'fila')
+      imprimir(await processarFila(Number(resto[resto.indexOf('--paralelo') + 1]) || (alvo === '--paralelo' ? Number(resto[0]) : 3) || 3))
+    else if (comando === 'pdf' && alvo) {
+      const { pdf } = caminhos(alvo)
+      if (existsSync(pdf)) console.log(pdf)
+      else process.exitCode = 1
+    } else if (comando === 'validar' && alvo) {
       const tex = readFileSync(alvo, 'utf8')
       const idioma = /\\header\{Resumo\}/.test(tex) ? 'pt' : 'en'
-      const erros = validar(tex.replace(/^(%[^\n]*\n)+/, ''), { base: readFileSync(join(PASTA, 'base', idioma === 'pt' ? 'resume-ptbr.tex' : 'resume-en.tex'), 'utf8'), fatos: readFileSync(join(PASTA, 'fatos.txt'), 'utf8') })
+      const erros = validar(tex.replace(/^(%[^\n]*\n)+/, ''), {
+        base: readFileSync(join(PASTA, 'base', idioma === 'pt' ? 'resume-ptbr.tex' : 'resume-en.tex'), 'utf8'),
+        fatos: readFileSync(join(PASTA, 'fatos.txt'), 'utf8'),
+      })
       imprimir({ ok: !erros.length, erros })
       if (erros.length) process.exitCode = 1
-    } else throw new Error('uso: camaleao.mjs sincronizar | gerar <id> [--forcar] | fila [--paralelo N] | pdf <id> | validar <arquivo.tex> | distancia <id> | testar <descricao.txt> --titulo X [--empresa Y]')
+    } else
+      throw new Error(
+        'uso: camaleao.mjs sincronizar | gerar <id> [--forcar] | fila [--paralelo N] | pdf <id> | validar <arquivo.tex> | distancia <id> | testar <descricao.txt> --titulo X [--empresa Y]',
+      )
   } catch (e) {
     console.error(e.message)
     process.exitCode = 1

@@ -11,7 +11,13 @@ const TAMANHO = {
 export function Modais() {
   const { modal, aberto, origem, fechar } = useTela()
   return (
-    <MorphDialog open={aberto} onClose={fechar} from={origem?.isConnected ? origem : null} labelledBy="titulo-modal" className={`bg-cartao rounded-[28px] ${modal ? TAMANHO[modal.tipo] : ''}`}>
+    <MorphDialog
+      open={aberto}
+      onClose={fechar}
+      from={origem?.isConnected ? origem : null}
+      labelledBy="titulo-modal"
+      className={`bg-cartao rounded-[28px] ${modal ? TAMANHO[modal.tipo] : ''}`}
+    >
       {modal?.tipo === 'candidatura' && <DetalheCandidatura key={modal.id} id={modal.id} />}
       {modal?.tipo === 'nova' && aberto && <FormularioNova />}
     </MorphDialog>

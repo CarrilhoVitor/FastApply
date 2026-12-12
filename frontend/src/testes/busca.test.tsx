@@ -5,10 +5,19 @@ import { Busca } from '@/componentes/Busca'
 import { useLoja } from '@/estado/loja'
 import { useTela } from '@/estado/tela'
 
-const montar = () => render(<LazyMotion features={domMax}><Busca /></LazyMotion>)
+const montar = () =>
+  render(
+    <LazyMotion features={domMax}>
+      <Busca />
+    </LazyMotion>,
+  )
 
 beforeAll(() => {
-  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
   Element.prototype.scrollIntoView = () => {}
 })
 beforeEach(() => {

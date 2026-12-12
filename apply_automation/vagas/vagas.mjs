@@ -37,18 +37,25 @@ export function ehRemoto(local, flags = {}) {
 }
 
 // Cargo: software, backend e AI/ML engineer (e variações próximas); fora gestão, níveis muito acima e áreas sem relação.
-const CARGO = /\b(software|back[\s-]?end|front[\s-]?end|full[\s-]?stack|react(?: native)?|typescript|node(?:\.js)?|javascript|mobile|platform|product|ai|a\.i\.|ml|machine learning|llm|genai|generative ai|applied ai|python|agent(?:s|ic)?)\b.*\b(engineer|developer|engineering)\b|\b(engineer|developer)\b.*\b(ai|ml|llm|back[\s-]?end|python|agents?)\b/i
+const CARGO =
+  /\b(software|back[\s-]?end|front[\s-]?end|full[\s-]?stack|react(?: native)?|typescript|node(?:\.js)?|javascript|mobile|platform|product|ai|a\.i\.|ml|machine learning|llm|genai|generative ai|applied ai|python|agent(?:s|ic)?)\b.*\b(engineer|developer|engineering)\b|\b(engineer|developer)\b.*\b(ai|ml|llm|back[\s-]?end|python|agents?)\b/i
 // Também os técnicos próximos (pedido de 2026-10-25): Forward Deployed, Data, DevOps/SRE/Plataforma/Cloud, Integration e
 // Solutions Engineer (o de pré-venda, "Sales Engineer", e o de cliente seguem fora).
-const CARGO_TECNICO = /\b(forward[\s-]deployed|data|dev[\s-]?ops|site reliability|sre|cloud|infrastructure|integrations?|solutions)\b.*\b(engineer|developer|engineering)\b/i
+const CARGO_TECNICO =
+  /\b(forward[\s-]deployed|data|dev[\s-]?ops|site reliability|sre|cloud|infrastructure|integrations?|solutions)\b.*\b(engineer|developer|engineering)\b/i
 // Títulos em português (Gupy, LinkedIn Brasil).
-const CARGO_PT = /\b(desenvolvedor(?:a|\(a\))?|engenheir[oa](?:\(a\))?|programador(?:a|\(a\))?)\b.*\b(software|back[\s-]?end|front[\s-]?end|full[\s-]?stack|python|node(?:\.?js)?|react(?: native)?|typescript|javascript|ia|intelig[eê]ncia artificial|machine learning|dados|devops|plataforma|integra[cç](?:[aã]o|[oõ]es))\b|\b(back[\s-]?end|front[\s-]?end|full[\s-]?stack|python|node(?:\.?js)?|react|typescript)\b.*\b(desenvolvedor(?:a)?|engenheir[oa])\b/i
-const CARGO_FORA = /\b(staff|principal|distinguished|director|manager|head of|vp|vice president|lead|intern|internship|apprentice|recruit\w*|sales|support|customer|success|security|hardware|mechanical|electrical|firmware|embedded|ios|android|swift|kotlin|qa|test|sdet|data analyst|designer|devrel|advocate|writer|talent|people|partner|est[aá]gio|estagi[aá]ri[oa]|aprendiz|trainee|gerente|coordenador(?:a)?|diretor(?:a)?|l[ií]der|vendas|comercial|suporte|seguran[cç]a|testes?)\b/i
+const CARGO_PT =
+  /\b(desenvolvedor(?:a|\(a\))?|engenheir[oa](?:\(a\))?|programador(?:a|\(a\))?)\b.*\b(software|back[\s-]?end|front[\s-]?end|full[\s-]?stack|python|node(?:\.?js)?|react(?: native)?|typescript|javascript|ia|intelig[eê]ncia artificial|machine learning|dados|devops|plataforma|integra[cç](?:[aã]o|[oõ]es))\b|\b(back[\s-]?end|front[\s-]?end|full[\s-]?stack|python|node(?:\.?js)?|react|typescript)\b.*\b(desenvolvedor(?:a)?|engenheir[oa])\b/i
+const CARGO_FORA =
+  /\b(staff|principal|distinguished|director|manager|head of|vp|vice president|lead|intern|internship|apprentice|recruit\w*|sales|support|customer|success|security|hardware|mechanical|electrical|firmware|embedded|ios|android|swift|kotlin|qa|test|sdet|data analyst|designer|devrel|advocate|writer|talent|people|partner|est[aá]gio|estagi[aá]ri[oa]|aprendiz|trainee|gerente|coordenador(?:a)?|diretor(?:a)?|l[ií]der|vendas|comercial|suporte|seguran[cç]a|testes?)\b/i
 // Remoto só para EUA ou Canadá: do Brasil não dá. Com vários locais ("Remote - US | Remote - Brazil"), vale o melhor.
-const LATAM = /brazil|brasil|são paulo|sao paulo|latam|latin america|south america|americas|argentina|buenos aires|\barg\b|mexico|méxico|colombia|bogot[aá]|chile|santiago|uruguay|montevideo|peru|lima/i
+const LATAM =
+  /brazil|brasil|são paulo|sao paulo|latam|latin america|south america|americas|argentina|buenos aires|\barg\b|mexico|méxico|colombia|bogot[aá]|chile|santiago|uruguay|montevideo|peru|lima/i
 const ABERTA = /anywhere|worldwide|global|international|distributed/i
-const EUROPA = /emea|europe|\beu\b|\buk\b|united kingdom|england|london|germany|berlin|portugal|lisbon|spain|madrid|netherlands|amsterdam|ireland|dublin|france|paris|poland|romania/i
-const AMERICA_DO_NORTE = /\b(us|usa|u\.s\.?|united states|canada|north america|washington|d\.c\.|new york|nyc|san francisco|sf|bay area|california|seattle|boston|austin|chicago|toronto|vancouver)\b/i
+const EUROPA =
+  /emea|europe|\beu\b|\buk\b|united kingdom|england|london|germany|berlin|portugal|lisbon|spain|madrid|netherlands|amsterdam|ireland|dublin|france|paris|poland|romania/i
+const AMERICA_DO_NORTE =
+  /\b(us|usa|u\.s\.?|united states|canada|north america|washington|d\.c\.|new york|nyc|san francisco|sf|bay area|california|seattle|boston|austin|chicago|toronto|vancouver)\b/i
 const SIGLA_DE_ESTADO = /,\s*[A-Z]{2}\b/
 
 function regiaoDe(parte) {
@@ -73,7 +80,13 @@ export function cargoServe(titulo) {
 }
 
 function decodificar(texto) {
-  return texto.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+  return texto
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
 }
 
 // O Greenhouse manda o HTML escapado (às vezes duas vezes): decodifica até estabilizar e tira as tags.
@@ -84,20 +97,32 @@ function textoPlano(html) {
     if (proximo === texto) break
     texto = proximo
   }
-  return texto.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, DESCRICAO_MAX)
+  return texto
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, DESCRICAO_MAX)
 }
 
 // Anos de experiência pedidos ("5+ years of experience", "3-5 years"): o maior número citado perto de "experience".
 export function anosPedidos(texto) {
-  const anos = [...String(texto ?? '').matchAll(/(\d{1,2})\s*(?:\+|-\s*\d{1,2}|–\s*\d{1,2}|to\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b[^.]{0,60}?\b(?:experience|exp\b|building|working|professional|industry|software|engineering)/gi)].map((m) => Number(m[1])).filter((n) => n > 0 && n < 21)
+  const anos = [
+    ...String(texto ?? '').matchAll(
+      /(\d{1,2})\s*(?:\+|-\s*\d{1,2}|–\s*\d{1,2}|to\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b[^.]{0,60}?\b(?:experience|exp\b|building|working|professional|industry|software|engineering)/gi,
+    ),
+  ]
+    .map((m) => Number(m[1]))
+    .filter((n) => n > 0 && n < 21)
   return anos.length ? Math.max(...anos) : null
 }
 
 // O trecho de requisitos (onde a descrição costuma dizer o que exige), para avaliar sem ler a apresentação da empresa.
 export function trechoDeRequisitos(texto) {
   const plano = String(texto ?? '')
-  const inicio = plano.search(/requirements|qualifications|what you(?:'|’)ll (?:need|bring)|you (?:have|bring|are)|about you|what we(?:'|’)re looking for|must[- ]haves?|skills|experience with/i)
-  return plano.slice(Math.max(inicio , 0), (Math.max(inicio , 0)) + TRECHO_MAX)
+  const inicio = plano.search(
+    /requirements|qualifications|what you(?:'|’)ll (?:need|bring)|you (?:have|bring|are)|about you|what we(?:'|’)re looking for|must[- ]haves?|skills|experience with/i,
+  )
+  return plano.slice(Math.max(inicio, 0), Math.max(inicio, 0) + TRECHO_MAX)
 }
 
 function comResumo(vaga) {
@@ -159,7 +184,9 @@ export function normalizarLever(slug, dados) {
 // Workable: o widget público (apply.workable.com/api/v1/widget/accounts/<slug>?details=true) traz tudo de uma vez.
 export function normalizarWorkable(slug, dados) {
   return (dados?.jobs ?? []).map((vaga) => {
-    const locais = (vaga.locations?.length ? vaga.locations : [{ city: vaga.city, region: vaga.state, country: vaga.country }]).map((l) => [l.city, l.country].filter(Boolean).join(', ')).filter(Boolean)
+    const locais = (vaga.locations?.length ? vaga.locations : [{ city: vaga.city, region: vaga.state, country: vaga.country }])
+      .map((l) => [l.city, l.country].filter(Boolean).join(', '))
+      .filter(Boolean)
     return {
       id: `workable:${slug}:${vaga.shortcode}`,
       ats: 'workable',
@@ -185,7 +212,10 @@ export function normalizarSmartRecruiters(slug, dados) {
     empresa: vaga.company?.name || slug,
     slug,
     titulo: vaga.name,
-    local: vaga.location?.remote && !/remote/i.test(vaga.location?.fullLocation ?? '') ? `Remote, ${vaga.location?.fullLocation ?? ''}` : vaga.location?.fullLocation ?? '',
+    local:
+      vaga.location?.remote && !/remote/i.test(vaga.location?.fullLocation ?? '')
+        ? `Remote, ${vaga.location?.fullLocation ?? ''}`
+        : (vaga.location?.fullLocation ?? ''),
     remoto: vaga.location?.remote === true,
     publicada: vaga.releasedDate ?? null,
     url: `https://jobs.smartrecruiters.com/${vaga.company?.identifier || slug}/${vaga.id}`,
@@ -203,9 +233,14 @@ export function descricaoSmartRecruiters(detalhe) {
 // Recruitee: <slug>.recruitee.com/api/offers/ ("2026-10-22 12:11:23 UTC" vira ISO).
 export function normalizarRecruitee(slug, dados) {
   return (dados?.offers ?? []).map((vaga) => {
-    const quando = String(vaga.published_at || vaga.created_at || '').replace(' ', 'T').replace(/\s*UTC$/, 'Z')
+    const quando = String(vaga.published_at || vaga.created_at || '')
+      .replace(' ', 'T')
+      .replace(/\s*UTC$/, 'Z')
     const locais = (vaga.locations ?? []).map((l) => [l.city, l.country].filter(Boolean).join(', ')).filter(Boolean)
-    const salario = vaga.salary?.min || vaga.salary?.max ? `${vaga.salary.min ?? ''}–${vaga.salary.max ?? ''} ${vaga.salary.currency ?? ''}/${vaga.salary.period ?? ''}`.trim() : null
+    const salario =
+      vaga.salary?.min || vaga.salary?.max
+        ? `${vaga.salary.min ?? ''}–${vaga.salary.max ?? ''} ${vaga.salary.currency ?? ''}/${vaga.salary.period ?? ''}`.trim()
+        : null
     return {
       id: `recruitee:${slug}:${vaga.id}`,
       ats: 'recruitee',
@@ -234,7 +269,9 @@ export function normalizarTeamtailor(slug, xml) {
   const empresa = tagXml(texto.split('<item>')[0], 'title') || slug
   return [...texto.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
     const link = tagXml(item, 'link')
-    const locais = [...item.matchAll(/<tt:location>([\s\S]*?)<\/tt:location>/g)].map(([, l]) => [tagXml(l, 'tt:city'), tagXml(l, 'tt:country')].filter(Boolean).join(', ')).filter(Boolean)
+    const locais = [...item.matchAll(/<tt:location>([\s\S]*?)<\/tt:location>/g)]
+      .map(([, l]) => [tagXml(l, 'tt:city'), tagXml(l, 'tt:country')].filter(Boolean).join(', '))
+      .filter(Boolean)
     const status = tagXml(item, 'remoteStatus')
     const quando = Date.parse(tagXml(item, 'pubDate'))
     return {
@@ -270,15 +307,25 @@ export const ATS_TODOS = ['ashby', 'greenhouse', 'lever', 'workable', 'smartrecr
 
 const FONTES = {
   ashby: { url: (slug) => `https://api.ashbyhq.com/posting-api/job-board/${slug}?includeCompensation=true`, normalizar: normalizarAshby },
-  greenhouse: { url: (slug) => `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`, urlLeve: (slug) => `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`, normalizar: normalizarGreenhouse },
+  greenhouse: {
+    url: (slug) => `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`,
+    urlLeve: (slug) => `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`,
+    normalizar: normalizarGreenhouse,
+  },
   lever: { url: (slug) => `https://api.lever.co/v0/postings/${slug}?mode=json`, normalizar: normalizarLever },
   // O Workable devolve 429 com muitas conexões ao mesmo tempo: no máximo 2 por vez.
-  workable: { url: (slug) => `https://apply.workable.com/api/v1/widget/accounts/${slug}?details=true`, urlLeve: (slug) => `https://apply.workable.com/api/v1/widget/accounts/${slug}`, normalizar: normalizarWorkable, concorrencia: 2 },
+  workable: {
+    url: (slug) => `https://apply.workable.com/api/v1/widget/accounts/${slug}?details=true`,
+    urlLeve: (slug) => `https://apply.workable.com/api/v1/widget/accounts/${slug}`,
+    normalizar: normalizarWorkable,
+    concorrencia: 2,
+  },
   smartrecruiters: {
     concorrencia: 4,
     ler: lerSmartRecruiters,
     normalizar: normalizarSmartRecruiters,
-    detalhar: async (vaga) => descricaoSmartRecruiters(await json(`https://api.smartrecruiters.com/v1/companies/${vaga.slug}/postings/${vaga.id.split(':')[2]}`)),
+    detalhar: async (vaga) =>
+      descricaoSmartRecruiters(await json(`https://api.smartrecruiters.com/v1/companies/${vaga.slug}/postings/${vaga.id.split(':')[2]}`)),
   },
   recruitee: { url: (slug) => `https://${slug}.recruitee.com/api/offers/`, normalizar: normalizarRecruitee },
   teamtailor: { url: (slug) => `https://${slug}.teamtailor.com/jobs.rss`, formato: 'xml', normalizar: normalizarTeamtailor },
@@ -326,7 +373,8 @@ export function intermediario(vaga) {
 export const POR_EMPRESA = 3
 // Sufixo de local no título ("Software Engineer - Austin, TX, USA", "Backend Engineer (Remote, LATAM)").
 // Hífen dentro de nome de cidade ("Winston-Salem") faz parte do local; " - " separa.
-const SUFIXO_DE_LOCAL = /\s*(?:[-–—|,]\s*|\()(?:(?:[^-–—|()]|(?<=\w)-(?=\w))*,(?:[^-–—|()]|(?<=\w)-(?=\w))*|remote|remoto|anywhere|worldwide|global|latam|emea|apac|americas|europe|usa?|uk|canada|brazil|brasil|india|germany|mexico|argentina|colombia|portugal|spain|poland)\)?\s*$/i
+const SUFIXO_DE_LOCAL =
+  /\s*(?:[-–—|,]\s*|\()(?:(?:[^-–—|()]|(?<=\w)-(?=\w))*,(?:[^-–—|()]|(?<=\w)-(?=\w))*|remote|remoto|anywhere|worldwide|global|latam|emea|apac|americas|europe|usa?|uk|canada|brazil|brasil|india|germany|mexico|argentina|colombia|portugal|spain|poland)\)?\s*$/i
 
 export function tituloBase(titulo) {
   let base = String(titulo ?? '').trim()
@@ -372,12 +420,41 @@ export function filtrar(vagas, { vistas = {}, dias = 3, agora = Date.now(), porE
 }
 
 // Empresas citadas num texto (threads "Ask HN: Who is hiring?", busca Exa) com link de um dos ATS.
-const NAO_SLUG = new Set(['embed', 'jobs', 'api', 'j', 'oneclick-ui', 'www', 'app', 'apply', 'careers', 'help', 'support', 'blog', 'ni', 'static', 'cdn', 'assets'])
+const NAO_SLUG = new Set([
+  'embed',
+  'jobs',
+  'api',
+  'j',
+  'oneclick-ui',
+  'www',
+  'app',
+  'apply',
+  'careers',
+  'help',
+  'support',
+  'blog',
+  'ni',
+  'static',
+  'cdn',
+  'assets',
+])
 export function slugsDoTexto(texto) {
-  const limpo = String(texto ?? '').replace(/&#x2F;/g, '/').replace(/&amp;/g, '&')
+  const limpo = String(texto ?? '')
+    .replace(/&#x2F;/g, '/')
+    .replace(/&amp;/g, '&')
   const achados = []
-  for (const m of limpo.matchAll(/(jobs\.ashbyhq\.com|job-boards\.(?:eu\.)?greenhouse\.io|boards\.(?:eu\.)?greenhouse\.io|jobs\.(?:eu\.)?lever\.co|apply\.workable\.com|(?:jobs|careers)\.smartrecruiters\.com)\/([A-Za-z0-9_.-]+)/g)) {
-    const ats = m[1].includes('ashby') ? 'ashby' : m[1].includes('lever') ? 'lever' : m[1].includes('workable') ? 'workable' : m[1].includes('smartrecruiters') ? 'smartrecruiters' : 'greenhouse'
+  for (const m of limpo.matchAll(
+    /(jobs\.ashbyhq\.com|job-boards\.(?:eu\.)?greenhouse\.io|boards\.(?:eu\.)?greenhouse\.io|jobs\.(?:eu\.)?lever\.co|apply\.workable\.com|(?:jobs|careers)\.smartrecruiters\.com)\/([A-Za-z0-9_.-]+)/g,
+  )) {
+    const ats = m[1].includes('ashby')
+      ? 'ashby'
+      : m[1].includes('lever')
+        ? 'lever'
+        : m[1].includes('workable')
+          ? 'workable'
+          : m[1].includes('smartrecruiters')
+            ? 'smartrecruiters'
+            : 'greenhouse'
     // O SmartRecruiters diferencia maiúsculas no slug ("BoschGroup"); os outros não.
     const slug = (ats === 'smartrecruiters' ? m[2] : m[2].toLowerCase()).replace(/[.]+$/, '')
     if (slug && !NAO_SLUG.has(slug.toLowerCase())) achados.push({ ats, slug })
@@ -401,7 +478,8 @@ async function pedir(url, tentativas, ler) {
       if (resposta.status === 404) return null
       if (resposta.ok) return await ler(resposta)
       // Limite de requisições (Workable, SmartRecruiters): espera e tenta de novo.
-      if (resposta.status === 429) await new Promise((ok) => setTimeout(ok, Math.min(30000, Number(resposta.headers.get('retry-after')) * 1000 || 3000 * (i + 1))))
+      if (resposta.status === 429)
+        await new Promise((ok) => setTimeout(ok, Math.min(30000, Number(resposta.headers.get('retry-after')) * 1000 || 3000 * (i + 1))))
     } catch {}
   }
   return null
@@ -450,9 +528,27 @@ export const META_DIA = 20
 export const TETO_DIA = 30
 
 // Buscas da descoberta: cargo × região × ATS, em rodízio pelo dia do ano para variar os resultados.
-const CARGOS_BUSCA = ['AI engineer', 'LLM engineer', 'machine learning engineer', 'backend engineer', 'software engineer', 'full stack engineer', 'python developer', 'product engineer', 'platform engineer']
+const CARGOS_BUSCA = [
+  'AI engineer',
+  'LLM engineer',
+  'machine learning engineer',
+  'backend engineer',
+  'software engineer',
+  'full stack engineer',
+  'python developer',
+  'product engineer',
+  'platform engineer',
+]
 const REGIOES_BUSCA = ['remote LATAM', 'remote worldwide', 'remote Brazil', 'remote Americas', 'fully remote']
-const ATS_BUSCA = ['jobs.ashbyhq.com', 'job-boards.greenhouse.io', 'jobs.lever.co', 'apply.workable.com', 'jobs.smartrecruiters.com', 'recruitee.com', 'teamtailor.com']
+const ATS_BUSCA = [
+  'jobs.ashbyhq.com',
+  'job-boards.greenhouse.io',
+  'jobs.lever.co',
+  'apply.workable.com',
+  'jobs.smartrecruiters.com',
+  'recruitee.com',
+  'teamtailor.com',
+]
 
 export function buscasDoDia(dia, quantas) {
   const todas = []
@@ -465,7 +561,10 @@ const executar = promisify(execFile)
 
 async function buscaExa(consulta) {
   try {
-    const { stdout } = await executar('mcporter', ['call', `exa.web_search_exa(query: ${JSON.stringify(consulta)}, numResults: 25)`], { timeout: 120000, maxBuffer: 20 * 1024 * 1024 })
+    const { stdout } = await executar('mcporter', ['call', `exa.web_search_exa(query: ${JSON.stringify(consulta)}, numResults: 25)`], {
+      timeout: 120000,
+      maxBuffer: 20 * 1024 * 1024,
+    })
     return stdout
   } catch {
     return ''
@@ -480,15 +579,28 @@ async function descobrir(quantas) {
   const atual = ler('empresas.json', { empresas: [] })
   const conhecidas = new Set((atual.empresas ?? []).map((empresa) => `${empresa.ats}:${empresa.slug}`))
   const novas = new Map()
-  for (const texto of textos) for (const empresa of slugsDoTexto(texto)) if (!conhecidas.has(`${empresa.ats}:${empresa.slug}`)) novas.set(`${empresa.ats}:${empresa.slug}`, empresa)
-  const validas = (await emLotes([...novas.values()], async (empresa) => (temVagas(await lerQuadro(empresa.ats, empresa.slug, { leve: true })) ? { ats: empresa.ats, slug: empresa.slug } : null), 8)).filter(Boolean)
-  if (validas.length) gravar('empresas.json', { ...atual, empresas: [...(atual.empresas ?? []), ...validas].sort((a, b) => `${a.ats}:${a.slug}`.localeCompare(`${b.ats}:${b.slug}`)) })
+  for (const texto of textos)
+    for (const empresa of slugsDoTexto(texto)) if (!conhecidas.has(`${empresa.ats}:${empresa.slug}`)) novas.set(`${empresa.ats}:${empresa.slug}`, empresa)
+  const validas = (
+    await emLotes(
+      [...novas.values()],
+      async (empresa) => (temVagas(await lerQuadro(empresa.ats, empresa.slug, { leve: true })) ? { ats: empresa.ats, slug: empresa.slug } : null),
+      8,
+    )
+  ).filter(Boolean)
+  if (validas.length)
+    gravar('empresas.json', {
+      ...atual,
+      empresas: [...(atual.empresas ?? []), ...validas].sort((a, b) => `${a.ats}:${a.slug}`.localeCompare(`${b.ats}:${b.slug}`)),
+    })
   return { buscas: consultas.length, encontradas: novas.size, novas: validas.length, total: (atual.empresas ?? []).length + validas.length }
 }
 
 // Placar do dia: enviadas hoje (envios.json do candidatar.mjs) contra a meta e o teto.
 export function contarPlacar(envios, data, fila) {
-  const deHoje = Object.values(envios).filter((envio) => String(envio.quando ?? '').length && new Date(envio.quando).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }) === data)
+  const deHoje = Object.values(envios).filter(
+    (envio) => String(envio.quando ?? '').length && new Date(envio.quando).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }) === data,
+  )
   const enviadas = deHoje.filter((envio) => envio.estado === 'enviada').length
   return {
     data,
@@ -516,13 +628,27 @@ async function atualizarEmpresas(atsPedidos = ATS_TODOS) {
   const anteriores = ler('empresas.json', {}).empresas ?? []
   // Com --ats, os quadros dos outros ATS ficam como estão (sem revalidar) e só os pedidos recebem palpites.
   const mantidas = parcial ? anteriores.filter((empresa) => !so.has(empresa.ats)) : []
-  const candidatos = [...anteriores, ...achados, ...extras, ...(await empresasDaYc(atsPedidos)), ...(await empresasDosAgregadores(atsPedidos))].filter((empresa) => so.has(empresa.ats))
+  const candidatos = [...anteriores, ...achados, ...extras, ...(await empresasDaYc(atsPedidos)), ...(await empresasDosAgregadores(atsPedidos))].filter(
+    (empresa) => so.has(empresa.ats),
+  )
   const unicos = new Map(candidatos.map((empresa) => [`${empresa.ats}:${empresa.slug}`, empresa]))
   // Fica só quem tem quadro ativo na API.
-  const validas = (await emLotes([...unicos.values()], async (empresa) => (temVagas(await lerQuadro(empresa.ats, empresa.slug, { leve: true })) ? { ats: empresa.ats, slug: empresa.slug } : null), 16)).filter(Boolean)
+  const validas = (
+    await emLotes(
+      [...unicos.values()],
+      async (empresa) => (temVagas(await lerQuadro(empresa.ats, empresa.slug, { leve: true })) ? { ats: empresa.ats, slug: empresa.slug } : null),
+      16,
+    )
+  ).filter(Boolean)
   const todas = [...mantidas, ...validas].sort((a, b) => `${a.ats}:${a.slug}`.localeCompare(`${b.ats}:${b.slug}`))
   gravar('empresas.json', { atualizado: new Date().toISOString(), threads: threads.map((thread) => thread.title), empresas: todas })
-  return { threads: threads.length, encontradas: unicos.size, ativas: todas.length, novas: validas.filter((empresa) => !anteriores.some((outra) => outra.ats === empresa.ats && outra.slug === empresa.slug)).length, porAts: contar(todas.map((empresa) => empresa.ats)) }
+  return {
+    threads: threads.length,
+    encontradas: unicos.size,
+    ativas: todas.length,
+    novas: validas.filter((empresa) => !anteriores.some((outra) => outra.ats === empresa.ats && outra.slug === empresa.slug)).length,
+    porAts: contar(todas.map((empresa) => empresa.ats)),
+  }
 }
 
 // Empresas ativas da Y Combinator (yc-oss): o quadro costuma ter o slug da YC ou o nome do domínio.
@@ -531,7 +657,9 @@ export function palpitesYc(empresas, ats = ['ashby', 'greenhouse', 'lever']) {
   const palpites = []
   for (const empresa of empresas) {
     if (empresa.status !== 'Active' || (empresa.team_size ?? 0) < 5) continue
-    const dominio = String(empresa.website ?? '').replace(/^https?:\/\/(www\.)?/i, '').split(/[./]/)[0]
+    const dominio = String(empresa.website ?? '')
+      .replace(/^https?:\/\/(www\.)?/i, '')
+      .split(/[./]/)[0]
     for (const slug of new Set([empresa.slug, dominio].filter(Boolean).map((nome) => nome.toLowerCase()))) {
       if (!/^[a-z0-9][a-z0-9_-]*$/.test(slug)) continue
       for (const nome of ats) palpites.push({ ats: nome, slug, origem: 'yc' })
@@ -588,7 +716,9 @@ const FONTE_TEMPO_MS = Number(process.env.VAGAS_FONTE_TEMPO_MS) || 15 * 60 * 100
 export async function carregarFontes(pasta = PASTA_FONTES) {
   if (!existsSync(pasta)) return []
   const fontes = []
-  for (const arquivo of readdirSync(pasta).filter((nome) => nome.endsWith('.mjs') && !nome.endsWith('.test.mjs') && nome !== 'comum.mjs').sort()) {
+  for (const arquivo of readdirSync(pasta)
+    .filter((nome) => nome.endsWith('.mjs') && !nome.endsWith('.test.mjs') && nome !== 'comum.mjs')
+    .sort()) {
     try {
       const modulo = await import(pathToFileURL(join(pasta, arquivo)).href)
       if (modulo.nome && typeof modulo.buscar === 'function') fontes.push(modulo)
@@ -658,11 +788,14 @@ async function buscar(dias, { limite = 200, comFontes = true } = {}) {
   const todas = [...respostas.flat(), ...plugaveis.vagas]
   const filtradas = filtrar(todas, { vistas: ler('vistas.json', {}), dias, bloqueadas: ler('bloqueadas.json', []) })
   // Descrição que a lista não traz (SmartRecruiters): busca o detalhe só das que passaram no filtro.
-  await emLotes(filtradas.filter((vaga) => !vaga.descricao && FONTES[vaga.ats]?.detalhar), async (vaga) => {
-    try {
-      vaga.descricao = (await FONTES[vaga.ats].detalhar(vaga)) || ''
-    } catch {}
-  })
+  await emLotes(
+    filtradas.filter((vaga) => !vaga.descricao && FONTES[vaga.ats]?.detalhar),
+    async (vaga) => {
+      try {
+        vaga.descricao = (await FONTES[vaga.ats].detalhar(vaga)) || ''
+      } catch {}
+    },
+  )
   guardarDescricoes(filtradas)
   const novas = filtradas.map(comResumo)
   return {
@@ -695,7 +828,10 @@ function marcar(entrada) {
   gravar('vistas.json', marcarEntregues(ler('vistas.json', {}), lista, data))
   const anterior = ler(join('dias', `${data}.json`), [])
   const entregues = lista.filter((vaga) => vaga.estado !== 'descartada').map(({ estado, descricao, ...vaga }) => vaga)
-  const numeradas = [...anterior, ...entregues.filter((vaga) => !anterior.some((outra) => outra.id === vaga.id))].map((vaga, indice) => ({ ...vaga, n: indice + 1 }))
+  const numeradas = [...anterior, ...entregues.filter((vaga) => !anterior.some((outra) => outra.id === vaga.id))].map((vaga, indice) => ({
+    ...vaga,
+    n: indice + 1,
+  }))
   mkdirSync(join(DIR, 'dias'), { recursive: true })
   gravar(join('dias', `${data}.json`), numeradas)
   return { data, entregues: numeradas.length, descartadas: lista.length - entregues.length }
@@ -745,7 +881,15 @@ async function principal([comando, ...resto]) {
     const i = resto.indexOf(`--${nome}`)
     return i >= 0 ? resto[i + 1] : padrao
   }
-  if (comando === 'empresas') return atualizarEmpresas(opcao('ats') ? opcao('ats').split(',').map((ats) => ats.trim()).filter((ats) => ATS_TODOS.includes(ats)) : ATS_TODOS)
+  if (comando === 'empresas')
+    return atualizarEmpresas(
+      opcao('ats')
+        ? opcao('ats')
+            .split(',')
+            .map((ats) => ats.trim())
+            .filter((ats) => ATS_TODOS.includes(ats))
+        : ATS_TODOS,
+    )
   if (comando === 'buscar') return buscar(Number(opcao('dias', 3)), { limite: Number(opcao('limite', 200)), comFontes: !resto.includes('--sem-fontes') })
   if (comando === 'marcar') return marcar(readFileSync(0, 'utf8'))
   if (comando === 'dia') return ler(join('dias', `${resto[0] ?? hoje()}.json`), [])
@@ -754,7 +898,9 @@ async function principal([comando, ...resto]) {
   if (comando === 'fila') return fila(Number(opcao('dias', 7)))
   if (comando === 'descobrir') return descobrir(Number(opcao('buscas', 12)))
   if (comando === 'placar') return contarPlacar(ler('envios.json', {}), hoje(), fila(7).length)
-  throw new Error('uso: vagas.mjs empresas [--ats a,b] | buscar [--dias N] [--limite N] [--sem-fontes] | marcar < lista.json | dia [AAAA-MM-DD] | aplicada <id> | pular <id> <motivo> | fila [--dias N] | descobrir [--buscas N] | placar')
+  throw new Error(
+    'uso: vagas.mjs empresas [--ats a,b] | buscar [--dias N] [--limite N] [--sem-fontes] | marcar < lista.json | dia [AAAA-MM-DD] | aplicada <id> | pular <id> <motivo> | fila [--dias N] | descobrir [--buscas N] | placar',
+  )
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

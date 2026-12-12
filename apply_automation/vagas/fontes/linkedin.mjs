@@ -58,12 +58,15 @@ export const lerBloqueadas = () => lerBloqueadasComum(dir())
 // ---------- Identificação ----------
 
 export function serve(url) {
-  return /^linkedin:/i.test(String(url ?? '')) || /linkedin\.com\/(?:jobs\/view\/|jobs\/(?:search|collections)[^#]*currentJobId=|jobs-guest\/jobs\/api\/jobPosting\/)/i.test(String(url ?? ''))
+  return (
+    /^linkedin:/i.test(String(url ?? '')) ||
+    /linkedin\.com\/(?:jobs\/view\/|jobs\/(?:search|collections)[^#]*currentJobId=|jobs-guest\/jobs\/api\/jobPosting\/)/i.test(String(url ?? ''))
+  )
 }
 
 // "linkedin:acme:4482617482", "https://br.linkedin.com/jobs/view/dev-at-acme-4482617482?…" ou "…currentJobId=448…".
 export function jobIdDe(entrada) {
-  const texto = typeof entrada === 'object' && entrada ? entrada.id ?? entrada.url ?? '' : String(entrada ?? '')
+  const texto = typeof entrada === 'object' && entrada ? (entrada.id ?? entrada.url ?? '') : String(entrada ?? '')
   let m = texto.match(/^linkedin:[^:]*:(\d+)$/i)
   if (m) return m[1]
   m = texto.match(/currentJobId=(\d+)/i) || texto.match(/jobPosting[/:](\d+)/i) || texto.match(/\/jobs\/view\/(?:[^/?#]*?-)?(\d{6,})(?:[/?#]|$)/i)
@@ -97,7 +100,12 @@ function decodificar(texto) {
 }
 
 function semTags(html) {
-  return decodificar(String(html ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|div|h\d)>/gi, '\n').replace(/<[^>]+>/g, ' '))
+  return decodificar(
+    String(html ?? '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|li|div|h\d)>/gi, '\n')
+      .replace(/<[^>]+>/g, ' '),
+  )
     .replace(/[ \t]+/g, ' ')
     .replace(/\s*\n\s*/g, '\n')
     .replace(/\n{2,}/g, '\n')
@@ -116,13 +124,18 @@ function slugDoHref(html) {
   try {
     slug = decodeURIComponent(slug)
   } catch {}
-  return slug.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return slug
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
 }
 
 // Cartões da busca (seeMoreJobPostings): jobId, título, empresa, slug, local, data e salário.
 export function parseBusca(html) {
   const cartoes = []
-  for (const pedaco of String(html ?? '').split(/<li[\s>]/).slice(1)) {
+  for (const pedaco of String(html ?? '')
+    .split(/<li[\s>]/)
+    .slice(1)) {
     const jobId = pedaco.match(/urn:li:jobPosting:(\d+)/)?.[1]
     if (!jobId) continue
     const sub = pedaco.match(/class="[^"]*base-search-card__subtitle[^"]*"[^>]*>([\s\S]*?)<\/h4>/)?.[1] ?? ''
@@ -151,7 +164,8 @@ export function parseVaga(html) {
   }
   const org = texto.match(/<a[^>]*class="[^"]*topcard__org-name-link[^"]*"[^>]*>([\s\S]*?)<\/a>/)
   const criterios = {}
-  for (const m of texto.matchAll(/description__job-criteria-subheader"?[^>]*>([\s\S]*?)<\/h3>[\s\S]*?description__job-criteria-text[^>]*>([\s\S]*?)<\/span>/g)) criterios[semTags(m[1])] = semTags(m[2])
+  for (const m of texto.matchAll(/description__job-criteria-subheader"?[^>]*>([\s\S]*?)<\/h3>[\s\S]*?description__job-criteria-text[^>]*>([\s\S]*?)<\/span>/g))
+    criterios[semTags(m[1])] = semTags(m[2])
   return {
     descricao: descricao.slice(0, DESCRICAO_MAX),
     empresa: org ? semTags(org[1]).replace(/\s+/g, ' ').trim() : '',
@@ -169,14 +183,22 @@ export function parseVaga(html) {
 // Pré-filtro barato pelo título (o filtro fino de cargo e região é o do vagas.mjs): evita baixar a página de
 // vagas claramente fora (vendas, QA, liderança, estágio, dados sem engenharia).
 const CARGO_PROVAVEL = /\b(engineer|engineering|developer|dev|swe|programmer|engenheir[oa]s?|desenvolvedor(?:a|es)?|programador(?:a)?)\b/i
-const CARGO_FORA = /\b(staff|principal|distinguished|lead|tech lead|l[ií]der|lideran[cç]a|manager|gerente|head|director|diretor(?:a)?|vp|intern|internship|est[aá]gi[oa]|estagi[aá]ri[oa]|trainee|apprentice|jovem aprendiz|qa|quality|tester|test|testes|sdet|sales|vendas|comercial|support|suporte|customer|designer|recruit\w*|recrutador(?:a)?|data scien\w*|cientista|hardware|mechanical|mec[aâ]nic[oa]|electrical|el[eé]tric[oa]|civil|firmware|embedded|sap|salesforce|mainframe|cobol)\b/i
+const CARGO_FORA =
+  /\b(staff|principal|distinguished|lead|tech lead|l[ií]der|lideran[cç]a|manager|gerente|head|director|diretor(?:a)?|vp|intern|internship|est[aá]gi[oa]|estagi[aá]ri[oa]|trainee|apprentice|jovem aprendiz|qa|quality|tester|test|testes|sdet|sales|vendas|comercial|support|suporte|customer|designer|recruit\w*|recrutador(?:a)?|data scien\w*|cientista|hardware|mechanical|mec[aâ]nic[oa]|electrical|el[eé]tric[oa]|civil|firmware|embedded|sap|salesforce|mainframe|cobol)\b/i
 
 export function cargoProvavel(titulo) {
   return CARGO_PROVAVEL.test(String(titulo ?? '')) && !CARGO_FORA.test(String(titulo ?? ''))
 }
 
 const CARGOS_EN = ['software engineer', 'backend engineer', 'full stack engineer', 'AI engineer', 'python developer', 'node.js developer']
-const CARGOS_PT = ['engenheiro de software', 'desenvolvedor backend', 'desenvolvedor full stack', 'engenheiro de IA', 'desenvolvedor python', 'desenvolvedor node']
+const CARGOS_PT = [
+  'engenheiro de software',
+  'desenvolvedor backend',
+  'desenvolvedor full stack',
+  'engenheiro de IA',
+  'desenvolvedor python',
+  'desenvolvedor node',
+]
 // Brasil (geoId 106057199) com cargos em pt e en; mundo (92000000) só em inglês. f_WT=2 remoto, f_AL Easy Apply.
 export function buscasDaRodada() {
   const buscas = []
@@ -186,7 +208,16 @@ export function buscasDaRodada() {
 }
 
 export function urlDaBusca({ termo, local, geoId }, { dias = 3, inicio = 0 } = {}) {
-  const p = new URLSearchParams({ keywords: termo, location: local, geoId, f_AL: 'true', f_WT: '2', f_TPR: `r${Math.max(1, Math.round(dias * 86400))}`, sortBy: 'DD', start: String(inicio) })
+  const p = new URLSearchParams({
+    keywords: termo,
+    location: local,
+    geoId,
+    f_AL: 'true',
+    f_WT: '2',
+    f_TPR: `r${Math.max(1, Math.round(dias * 86400))}`,
+    sortBy: 'DD',
+    start: String(inicio),
+  })
   return `${BASE}/seeMoreJobPostings/search?${p}`
 }
 
@@ -194,7 +225,10 @@ export function urlDaBusca({ termo, local, geoId }, { dias = 3, inicio = 0 } = {
 async function pegar(url, { fetchFn = fetch, dormir = dormirPadrao, esperaBase = 8000, tentativas = 4 } = {}) {
   for (let i = 0; i < tentativas; i++) {
     try {
-      const resposta = await fetchFn(url, { signal: AbortSignal.timeout(TEMPO_MS), headers: { 'user-agent': UA, 'accept-language': 'en-US,en;q=0.9,pt-BR;q=0.8', accept: 'text/html,*/*' } })
+      const resposta = await fetchFn(url, {
+        signal: AbortSignal.timeout(TEMPO_MS),
+        headers: { 'user-agent': UA, 'accept-language': 'en-US,en;q=0.9,pt-BR;q=0.8', accept: 'text/html,*/*' },
+      })
       if (resposta.status === 404 || resposta.status === 410) return null
       if (resposta.ok) return await resposta.text()
       if (resposta.status !== 429 && resposta.status !== 999 && resposta.status < 500) return null
@@ -216,7 +250,17 @@ export const ultimaBusca = {}
 // Vagas remotas com Easy Apply no formato do vagas.mjs. Pula as já vistas (vistas.json) e as bloqueadas,
 // no cartão da busca e de novo na página da vaga. Com `externas: true`, devolve também as de candidatura
 // externa, com `aplicar: "externo"`.
-export async function buscar({ dias = 3, limite = 40, paginas = 2, externas = false, pausaMs = [1200, 2600], fetchFn = fetch, dormir = dormirPadrao, esperaBase = 8000, buscas = buscasDaRodada() } = {}) {
+export async function buscar({
+  dias = 3,
+  limite = 40,
+  paginas = 2,
+  externas = false,
+  pausaMs = [1200, 2600],
+  fetchFn = fetch,
+  dormir = dormirPadrao,
+  esperaBase = 8000,
+  buscas = buscasDaRodada(),
+} = {}) {
   const bloqueadas = lerBloqueadas()
   const vistas = lerJson('vistas.json', {})
   const pausa = () => dormir(pausaMs[0] + Math.floor(Math.random() * Math.max(0, pausaMs[1] - pausaMs[0])))
@@ -303,12 +347,18 @@ function cartaoServe(cartao, vistas) {
 
 // ---------- Respostas do formulário (Easy Apply) ----------
 
-const limparRotulo = (texto) => String(texto ?? '').replace(/\*+\s*$/, '').replace(/\s+/g, ' ').trim()
+const limparRotulo = (texto) =>
+  String(texto ?? '')
+    .replace(/\*+\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 const normal = (texto) => normalizarEmpresa(limparRotulo(texto))
 
 function simNao(valor) {
   if (typeof valor === 'boolean') return valor ? 'yes' : 'no'
-  const t = String(valor ?? '').trim().toLowerCase()
+  const t = String(valor ?? '')
+    .trim()
+    .toLowerCase()
   if (/^(yes|sim|y|true)\b/.test(t)) return 'yes'
   if (/^(no|n[aã]o|n|false)\b/.test(t)) return 'no'
   return null
@@ -324,7 +374,12 @@ export function escolherOpcao(opcoes, valor) {
   }
   const alvo = normal(valor)
   if (!alvo) return null
-  return lista.find((o) => normal(o) === alvo) ?? lista.find((o) => normal(o).startsWith(alvo)) ?? lista.find((o) => alvo.length > 2 && normal(o).includes(alvo)) ?? null
+  return (
+    lista.find((o) => normal(o) === alvo) ??
+    lista.find((o) => normal(o).startsWith(alvo)) ??
+    lista.find((o) => alvo.length > 2 && normal(o).includes(alvo)) ??
+    null
+  )
 }
 
 function telefoneNacional(telefone) {
@@ -350,7 +405,8 @@ export function resolverResposta(campo, { respostas = {}, perfil = {} } = {}) {
   const opcoes = campo.opcoes ?? []
   if (/salary|sal[aá]rio|pretens[aã]o|compensation|remunera|expected pay|ctc/.test(r)) return null
   if (/years? of|anos de|quantos anos|how many years|experi[eê]ncia (com|em)/.test(r)) return null
-  if (/c[oó]digo do pa[ií]s|country code|phone country/.test(r)) return escolherOpcao(opcoes, 'Brasil (+55)') ?? escolherOpcao(opcoes, 'Brazil (+55)') ?? opcoes.find((o) => /\(\+55\)/.test(o)) ?? null
+  if (/c[oó]digo do pa[ií]s|country code|phone country/.test(r))
+    return escolherOpcao(opcoes, 'Brasil (+55)') ?? escolherOpcao(opcoes, 'Brazil (+55)') ?? opcoes.find((o) => /\(\+55\)/.test(o)) ?? null
   if (/e-?mail/.test(r)) return adequar(campo, perfil.email)
   if (/phone|telefone|celular|whatsapp|mobile/.test(r)) return adequar(campo, telefoneNacional(perfil.telefone))
   if (/^(first name|primeiro nome|nome|given name)$/.test(r)) return adequar(campo, perfil.primeiro_nome)
@@ -362,7 +418,8 @@ export function resolverResposta(campo, { respostas = {}, perfil = {} } = {}) {
   if (/sponsor|visa\b|visto/.test(r)) return adequar(campo, simNao(perfil.precisa_de_visto_ou_sponsorship) ?? null)
   if (/(authori[sz]ed|legally|eligible|autoriza[cç][aã]o|autorizad[oa]|permiss[aã]o)/.test(r)) {
     if (/(united states|\bu\.?s\.?a?\b|eua|estados unidos|america)/.test(r)) return adequar(campo, simNao(perfil.autorizado_a_trabalhar_eua))
-    if (/(\beu\b|european|europe|uni[aã]o europeia|united kingdom|\buk\b|reino unido)/.test(r)) return adequar(campo, simNao(perfil.autorizado_a_trabalhar_ue_reino_unido))
+    if (/(\beu\b|european|europe|uni[aã]o europeia|united kingdom|\buk\b|reino unido)/.test(r))
+      return adequar(campo, simNao(perfil.autorizado_a_trabalhar_ue_reino_unido))
     if (/(brazil|brasil)/.test(r) && /brazil|brasil/i.test(perfil.pais ?? '')) return adequar(campo, 'yes')
     return null
   }
@@ -380,7 +437,8 @@ export function resolverResposta(campo, { respostas = {}, perfil = {} } = {}) {
     return /level|n[ií]vel|proficiency/.test(r) ? adequar(campo, perfil.ingles) : null
   }
   if (/contract|contractor|\bpj\b|pessoa jur[ií]dica|freelanc/.test(r)) return adequar(campo, simNao(perfil.aceita_contractor))
-  if (/remot/.test(r) && /(comfortable|willing|open to|ok with|confort[aá]vel|aceita|disposto|prefer)/.test(r)) return adequar(campo, perfil.so_vagas_remotas ? 'yes' : null)
+  if (/remot/.test(r) && /(comfortable|willing|open to|ok with|confort[aá]vel|aceita|disposto|prefer)/.test(r))
+    return adequar(campo, perfil.so_vagas_remotas ? 'yes' : null)
   if (/notice period|aviso pr[eé]vio|start date|when can you start|data de in[ií]cio|dispon[ií]vel para come[cç]ar|quando (voc[eê] )?pode come[cç]ar/.test(r)) {
     if (/\b(days?|dias)\b/.test(r) && /2 weeks|2 semanas/i.test(perfil.aviso_previo_ou_inicio ?? '')) return adequar(campo, '14')
     if (/\b(weeks?|semanas)\b/.test(r) && /2 weeks|2 semanas/i.test(perfil.aviso_previo_ou_inicio ?? '')) return adequar(campo, '2')
@@ -388,10 +446,15 @@ export function resolverResposta(campo, { respostas = {}, perfil = {} } = {}) {
   }
   if (/hear about|how did you (find|discover)|como (voc[eê] )?(soube|conheceu|encontrou)/.test(r)) return adequar(campo, 'LinkedIn')
   if (/relative|family member|parente|familiar|know anyone|conhece algu[eé]m/.test(r)) return adequar(campo, simNao(perfil.parentes_na_empresa))
-  if (/\b(gender|g[eê]nero|race|ra[cç]a|ethnic\w*|etnia|veteran|disabilit\w*|defici[eê]ncia|sexual orientation|orienta[cç][aã]o sexual|pronouns?|pronomes?|lgbt\w*)\b/.test(r)) {
+  if (
+    /\b(gender|g[eê]nero|race|ra[cç]a|ethnic\w*|etnia|veteran|disabilit\w*|defici[eê]ncia|sexual orientation|orienta[cç][aã]o sexual|pronouns?|pronomes?|lgbt\w*)\b/.test(
+      r,
+    )
+  ) {
     return opcoes.find((o) => /decline|prefer not|don.?t wish|rather not|prefiro n[aã]o|n[aã]o (desejo|quero) (informar|responder|declarar)/i.test(o)) ?? null
   }
-  if (campo.tipo === 'checkbox' && /(i agree|i accept|acknowledge|consent|concordo|aceito|li e |privacy|privacidade|terms|termos)/.test(r)) return opcoes.length ? [opcoes[0]] : null
+  if (campo.tipo === 'checkbox' && /(i agree|i accept|acknowledge|consent|concordo|aceito|li e |privacy|privacidade|terms|termos)/.test(r))
+    return opcoes.length ? [opcoes[0]] : null
   if (/^(city|cidade|location|localiza[cç][aã]o|location \(city\)|current location)/.test(r)) return adequar(campo, perfil.cidade)
   return null
 }
@@ -400,7 +463,11 @@ export function resolverResposta(campo, { respostas = {}, perfil = {} } = {}) {
 function adequar(campo, valor) {
   if (valor === undefined || valor === null || valor === '') return null
   if (campo.tipo === 'radio' || campo.tipo === 'select') return escolherOpcao(campo.opcoes, valor)
-  if (campo.tipo === 'checkbox') return [].concat(valor).map((v) => escolherOpcao(campo.opcoes, v)).filter(Boolean)
+  if (campo.tipo === 'checkbox')
+    return []
+      .concat(valor)
+      .map((v) => escolherOpcao(campo.opcoes, v))
+      .filter(Boolean)
   return String(valor)
 }
 
@@ -585,7 +652,8 @@ export const SCRIPT_DESCARTAR = `/*sb:descartar*/(() => {
   return 'nada'
 })()`
 
-const scriptClicar = (seletor) => `/*sb:clicar*/(() => { const el = document.querySelector(${JSON.stringify(seletor)}); if (!el) return false; el.click(); return true })()`
+const scriptClicar = (seletor) =>
+  `/*sb:clicar*/(() => { const el = document.querySelector(${JSON.stringify(seletor)}); if (!el) return false; el.click(); return true })()`
 const SCRIPT_OPCAO = `/*sb:opcao*/(() => { const o = [...document.querySelectorAll('[role="listbox"] [role="option"], .basic-typeahead__selectable')].find((x) => x.offsetWidth || x.offsetHeight); if (!o) return false; o.click(); return true })()`
 
 // "os error 11": o comando chegou ao daemon do nav, mas a resposta se perdeu (pode ou não ter rodado). Nos passos
@@ -594,7 +662,13 @@ const RESPOSTA_PERDIDA = /os error 11|Resource temporarily unavailable/i
 
 function navPadrao(args, { entrada = undefined, tolerante = false, tempo = 60000, final = false } = {}) {
   try {
-    const saida = execFileSync(NAV, [SERVICO, '--json', ...args], { input: entrada, encoding: 'utf8', timeout: tempo, maxBuffer: 32 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
+    const saida = execFileSync(NAV, [SERVICO, '--json', ...args], {
+      input: entrada,
+      encoding: 'utf8',
+      timeout: tempo,
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
     const dados = JSON.parse(saida.trim().split('\n').pop())
     if (!dados.success && !tolerante) throw new Error(dados.error || `falhou: ${args.join(' ')}`)
     return dados.data
@@ -602,7 +676,13 @@ function navPadrao(args, { entrada = undefined, tolerante = false, tempo = 60000
     if (tolerante) return null
     let msg = erro.message
     try {
-      msg = JSON.parse(String(erro.stdout || '').trim().split('\n').pop()).error || msg
+      msg =
+        JSON.parse(
+          String(erro.stdout || '')
+            .trim()
+            .split('\n')
+            .pop(),
+        ).error || msg
     } catch {}
     if (!final && RESPOSTA_PERDIDA.test(`${msg} ${erro.stderr ?? ''}`)) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000)
@@ -653,7 +733,19 @@ function perfilPadrao() {
 
 // Candidatura simplificada pelo navegador logado. Resultados: enviada | captcha | erro-campos | desconhecido |
 // seco | recusada (empresa bloqueada, teto, duplicada, sem login, vaga fechada) | externa (candidatura no site da empresa).
-export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, perfil = undefined, seco = false, teto = TETO_DIA, nav = navPadrao, dormir = dormirPadrao, bloqueadas = lerBloqueadas() } = {}) {
+export async function enviar(
+  vaga,
+  {
+    respostas = {},
+    curriculoPdf = undefined,
+    perfil = undefined,
+    seco = false,
+    teto = TETO_DIA,
+    nav = navPadrao,
+    dormir = dormirPadrao,
+    bloqueadas = lerBloqueadas(),
+  } = {},
+) {
   const alvo = resolverVaga(vaga)
   const screenshots = []
   const avaliar = (script) => nav(['eval', '--stdin'], { entrada: script })?.result
@@ -665,7 +757,8 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
   }
   const pausa = () => dormir(700 + Math.floor(Math.random() * 900))
   const fim = (resultado, detalhes = {}, { registrarEnvio = !seco } = {}) => {
-    if (registrarEnvio && alvo.id && !['recusada'].includes(resultado)) registrar(alvo.id, { estado: resultado, empresa: alvo.empresa ?? '', titulo: alvo.titulo ?? '', url: alvo.url, detalhes, screenshots })
+    if (registrarEnvio && alvo.id && !['recusada'].includes(resultado))
+      registrar(alvo.id, { estado: resultado, empresa: alvo.empresa ?? '', titulo: alvo.titulo ?? '', url: alvo.url, detalhes, screenshots })
     return { resultado, detalhes, screenshots }
   }
   const descartar = () => {
@@ -674,14 +767,17 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
   }
 
   // 1. Empresa bloqueada pelo que já se sabe da vaga (sem abrir o navegador).
-  if (empresaBloqueada(alvo.empresa, bloqueadas) || empresaBloqueada(alvo.slug, bloqueadas)) return fim('recusada', { motivo: `empresa bloqueada: ${alvo.empresa || alvo.slug}` })
+  if (empresaBloqueada(alvo.empresa, bloqueadas) || empresaBloqueada(alvo.slug, bloqueadas))
+    return fim('recusada', { motivo: `empresa bloqueada: ${alvo.empresa || alvo.slug}` })
   if (!alvo.jobId) return fim('erro-campos', { motivo: `não reconheço a vaga do LinkedIn: ${alvo.id ?? alvo.url}` }, { registrarEnvio: false })
   // 2. Duplicada e teto diário.
   const envios = lerJson(ARQUIVO_ENVIOS, {})
   const anterior = envios[alvo.id]
-  if (anterior && ['enviada', 'enviando', 'desconhecido'].includes(anterior.estado)) return fim('recusada', { motivo: `já tentada (${anterior.estado}) em ${anterior.quando}: confira antes de tentar de novo` })
+  if (anterior && ['enviada', 'enviando', 'desconhecido'].includes(anterior.estado))
+    return fim('recusada', { motivo: `já tentada (${anterior.estado}) em ${anterior.quando}: confira antes de tentar de novo` })
   if (!seco && contarHoje(envios) >= teto) return fim('recusada', { motivo: `teto diário do LinkedIn atingido (${teto})` })
-  if (!curriculoPdf || !existsSync(curriculoPdf)) return fim('erro-campos', { motivo: 'sem currículo (curriculoPdf) para anexar', curriculoPdf: curriculoPdf ?? null }, { registrarEnvio: false })
+  if (!curriculoPdf || !existsSync(curriculoPdf))
+    return fim('erro-campos', { motivo: 'sem currículo (curriculoPdf) para anexar', curriculoPdf: curriculoPdf ?? null }, { registrarEnvio: false })
   const dadosPerfil = perfil ?? perfilPadrao()
 
   // 3. Página da vaga: login, empresa, tipo de candidatura.
@@ -696,7 +792,8 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
     capturar('captcha')
     return fim('captcha', { motivo: 'desafio do LinkedIn ao abrir a vaga', url: botoes.url })
   }
-  if (botoes.semLogin) return fim('recusada', { motivo: 'perfil do navegador sem login no LinkedIn (nav linkedin)', url: botoes.url }, { registrarEnvio: false })
+  if (botoes.semLogin)
+    return fim('recusada', { motivo: 'perfil do navegador sem login no LinkedIn (nav linkedin)', url: botoes.url }, { registrarEnvio: false })
   const empresaPagina = avaliar(SCRIPT_EMPRESA) ?? {}
   const nomesPagina = empresaPagina.nomes ?? []
   if (!nomesPagina.length) return fim('recusada', { motivo: 'não consegui ler o nome da empresa na página: não envio às cegas' }, { registrarEnvio: false })
@@ -725,7 +822,11 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
     }
     if (!estado.modal) {
       capturar('sem-modal')
-      return fim('desconhecido', { motivo: 'o formulário da candidatura sumiu', passo, texto: String(estado.texto ?? '').slice(0, 300) }, { registrarEnvio: false })
+      return fim(
+        'desconhecido',
+        { motivo: 'o formulário da candidatura sumiu', passo, texto: String(estado.texto ?? '').slice(0, 300) },
+        { registrarEnvio: false },
+      )
     }
     // Currículo: sobe o PDF da vaga (camaleão) e confere que ele ficou selecionado.
     if ((estado.curriculo || estado.podeCarregar) && /curr[ií]culo|resume/i.test(estado.texto ?? '') && !curriculoCarregado) {
@@ -749,7 +850,16 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
       if (depois.curriculo?.selecionado !== basename(curriculoPdf)) {
         capturar('curriculo')
         await descartar()
-        return fim('erro-campos', { motivo: 'o currículo não ficou selecionado depois do upload', selecionado: depois.curriculo?.selecionado ?? null, erros: depois.erros ?? [], passo }, { registrarEnvio: false })
+        return fim(
+          'erro-campos',
+          {
+            motivo: 'o currículo não ficou selecionado depois do upload',
+            selecionado: depois.curriculo?.selecionado ?? null,
+            erros: depois.erros ?? [],
+            passo,
+          },
+          { registrarEnvio: false },
+        )
       }
       curriculoCarregado = true
       preenchidos.push(`currículo: ${basename(curriculoPdf)}`)
@@ -772,7 +882,11 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
     if (faltando.length) {
       capturar('erro-campos')
       await descartar()
-      return fim('erro-campos', { motivo: 'perguntas obrigatórias sem resposta conhecida (passe em respostas, chave = rótulo)', faltando, preenchidos, passo }, { registrarEnvio: false })
+      return fim(
+        'erro-campos',
+        { motivo: 'perguntas obrigatórias sem resposta conhecida (passe em respostas, chave = rótulo)', faltando, preenchidos, passo },
+        { registrarEnvio: false },
+      )
     }
     // Formulário de uma página só: a seção do currículo às vezes carrega depois do botão de enviar. Nunca envia sem
     // subir o camaleão desta vaga (o selecionado pode ser o de outra, todos têm o mesmo nome de arquivo).
@@ -793,7 +907,9 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
       const bloqueioFinal = [...nomesFinal, final.slug].find((n) => empresaBloqueada(n, bloqueadas))
       if (bloqueioFinal || !nomesFinal.length) {
         await descartar()
-        return fim('recusada', { motivo: bloqueioFinal ? `empresa bloqueada na checagem final: ${bloqueioFinal}` : 'não consegui ler a empresa antes de enviar' })
+        return fim('recusada', {
+          motivo: bloqueioFinal ? `empresa bloqueada na checagem final: ${bloqueioFinal}` : 'não consegui ler a empresa antes de enviar',
+        })
       }
       if (estado.seguir?.marcado) avaliar(scriptClicar(estado.seguir.seletor))
       capturar('antes')
@@ -813,13 +929,22 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = undefined, p
       }
       capturar(depois.captcha ? 'captcha' : 'desconhecido')
       if (depois.captcha) return fim('captcha', { motivo: 'desafio depois do clique em enviar', empresa: nomesFinal[0] })
-      return fim('desconhecido', { motivo: 'sem confirmação depois do clique em enviar: confira a tela', empresa: nomesFinal[0], erros: depois.erros ?? [], texto: String(depois.texto ?? '').slice(0, 300) })
+      return fim('desconhecido', {
+        motivo: 'sem confirmação depois do clique em enviar: confira a tela',
+        empresa: nomesFinal[0],
+        erros: depois.erros ?? [],
+        texto: String(depois.texto ?? '').slice(0, 300),
+      })
     }
     const proximo = estado.botoes?.revisar || estado.botoes?.avancar
     if (!proximo) {
       capturar('sem-avancar')
       await descartar()
-      return fim('desconhecido', { motivo: 'passo sem botão de avançar, revisar ou enviar', passo, texto: String(estado.texto ?? '').slice(0, 300) }, { registrarEnvio: false })
+      return fim(
+        'desconhecido',
+        { motivo: 'passo sem botão de avançar, revisar ou enviar', passo, texto: String(estado.texto ?? '').slice(0, 300) },
+        { registrarEnvio: false },
+      )
     }
     const marcaPasso = `${estado.progresso}|${(estado.campos ?? []).map((c) => c.rotulo).join('|')}`
     if (marcaPasso === progressoAnterior && (estado.erros ?? []).length) {

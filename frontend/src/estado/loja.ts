@@ -61,7 +61,20 @@ const novoId = (prefixo: string) => `${prefixo}-${Date.now()}-${sequencia++}`
 
 function novaCandidatura(dados: NovaCandidatura & Partial<Candidatura>): Candidatura {
   const agora = Date.now()
-  return { aderencia: 7, salario: null, palavras: [], peloRobo: false, arquivada: false, notas: '', ...dados, id: novoId('c'), etapa: 'enviada', enviadaEm: agora, atualizadaEm: agora, historico: [{ etapa: 'enviada', em: agora }] }
+  return {
+    aderencia: 7,
+    salario: null,
+    palavras: [],
+    peloRobo: false,
+    arquivada: false,
+    notas: '',
+    ...dados,
+    id: novoId('c'),
+    etapa: 'enviada',
+    enviadaEm: agora,
+    atualizadaEm: agora,
+    historico: [{ etapa: 'enviada', em: agora }],
+  }
 }
 
 export const useLoja = create<Loja>((set, get) => ({
@@ -111,7 +124,10 @@ export const useLoja = create<Loja>((set, get) => ({
     const vaga = fila[indice]
     set({
       fila: fila.filter((v) => v.id !== id),
-      aviso: { texto: `${vaga.empresa} pulada`, desfazer: () => set(({ fila: atual }) => ({ fila: atual.toSpliced(Math.min(indice, atual.length), 0, vaga) })) },
+      aviso: {
+        texto: `${vaga.empresa} pulada`,
+        desfazer: () => set(({ fila: atual }) => ({ fila: atual.toSpliced(Math.min(indice, atual.length), 0, vaga) })),
+      },
     })
   },
 

@@ -14,11 +14,20 @@ const enviada = (plataforma: Plataforma): Candidatura => ({ ...exemplo.candidatu
 const contas = (teto: number): Contas => ({ LinkedIn: { logada: true, teto }, Gupy: { logada: false, teto: TETO_SEGURO } })
 const lojaInicial = useLoja.getState()
 const inicial = useIntegracoes.getState()
-const montar = () => render(<LazyMotion features={domMax}><Integracoes /></LazyMotion>)
+const montar = () =>
+  render(
+    <LazyMotion features={domMax}>
+      <Integracoes />
+    </LazyMotion>,
+  )
 const clicar = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
 beforeAll(() => {
-  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
   window.matchMedia = ((media: string) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
 })
 beforeEach(() => {
@@ -61,7 +70,9 @@ it('pede certeza para desconectar e o código vence', () => {
   expect(useIntegracoes.getState().roboConectado).toBe(true)
   clicar('Desconectar')
   expect(screen.getByText('Conecte seu robô')).toBeInTheDocument()
-  act(() => { vi.advanceTimersByTime(VALIDADE_DO_CODIGO + 1000) })
+  act(() => {
+    vi.advanceTimersByTime(VALIDADE_DO_CODIGO + 1000)
+  })
   expect(screen.getByRole('button', { name: 'Simular a conexão' })).toBeDisabled()
   clicar('Gerar outro código')
   expect(screen.getByRole('button', { name: 'Simular a conexão' })).toBeEnabled()

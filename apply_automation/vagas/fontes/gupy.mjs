@@ -26,7 +26,25 @@ import { empresaBloqueada, lerBloqueadas as lerBloqueadasComum } from './comum.m
 export const nome = 'gupy'
 
 const API = 'https://portal.gupy.io/api/job-search/jobs'
-export const TERMOS = ['desenvolvedor', 'desenvolvedora', 'programador', 'developer', 'backend', 'back-end', 'full stack', 'fullstack', 'python', 'node', 'engenheiro de software', 'engenharia de software', 'software', 'inteligência artificial', 'IA', 'engenheiro de IA', 'AI engineer']
+export const TERMOS = [
+  'desenvolvedor',
+  'desenvolvedora',
+  'programador',
+  'developer',
+  'backend',
+  'back-end',
+  'full stack',
+  'fullstack',
+  'python',
+  'node',
+  'engenheiro de software',
+  'engenharia de software',
+  'software',
+  'inteligência artificial',
+  'IA',
+  'engenheiro de IA',
+  'AI engineer',
+]
 const POR_PAGINA = 100
 const PAGINAS_MAX = 5
 const TEMPO_MS = 20000
@@ -44,22 +62,42 @@ export const lerBloqueadas = () => lerBloqueadasComum(dir())
 
 // Algum dos nomes (nome da página de carreira, subdomínio, nome lido da tela) é de empresa bloqueada?
 export function algumBloqueado(nomes, bloqueadas) {
-  return [].concat(nomes).filter(Boolean).find((n) => empresaBloqueada(n, bloqueadas)) ?? null
+  return (
+    []
+      .concat(nomes)
+      .filter(Boolean)
+      .find((n) => empresaBloqueada(n, bloqueadas)) ?? null
+  )
 }
 
 // ---------- Busca ----------
 
 // Cargo de desenvolvimento em português ou inglês; fora estágio, gestão, áreas sem relação e outras engenharias.
-const CARGO = /desenvolvedor|desenvolvedora|developer|programador|programadora|engenheir[oa]|engineer|engenharia de software|back[\s-]?end|full[\s-]?stack|\bsoftware\b|\bdev\b/i
-const CARGO_FORA = /est[aá]gi|aprendiz|trainee|j[uú]nior aprendiz|gerente|coordenador|diretor|\bhead\b|tech lead|l[ií]der|\blead\b|principal|\bstaff\b|vendas|comercial|suporte|\bqa\b|quality|tester|\btestes?\b|analista de dados|cientista de dados|engenh\w* de dados|data engineer|designer|recrutador|professor|instrutor|banco de talentos|\brpa\b|\bsap\b|abap|mainframe|cobol|salesforce|\bios\b|android|civil|el[eé]tric|mec[aâ]nic|qu[ií]mic|produ[cç][aã]o|ambiental|seguran[cç]a|agr[oô]nom|florestal|minas|processos|manuten[cç][aã]o|infraestrutura|redes|telecom|automa[cç][aã]o industrial/i
-const TIPOS_FORA = new Set(['vacancy_type_internship', 'vacancy_type_apprentice', 'vacancy_type_trainee', 'vacancy_type_talent_pool', 'vacancy_type_lecturer', 'vacancy_type_summer'])
+const CARGO =
+  /desenvolvedor|desenvolvedora|developer|programador|programadora|engenheir[oa]|engineer|engenharia de software|back[\s-]?end|full[\s-]?stack|\bsoftware\b|\bdev\b/i
+const CARGO_FORA =
+  /est[aá]gi|aprendiz|trainee|j[uú]nior aprendiz|gerente|coordenador|diretor|\bhead\b|tech lead|l[ií]der|\blead\b|principal|\bstaff\b|vendas|comercial|suporte|\bqa\b|quality|tester|\btestes?\b|analista de dados|cientista de dados|engenh\w* de dados|data engineer|designer|recrutador|professor|instrutor|banco de talentos|\brpa\b|\bsap\b|abap|mainframe|cobol|salesforce|\bios\b|android|civil|el[eé]tric|mec[aâ]nic|qu[ií]mic|produ[cç][aã]o|ambiental|seguran[cç]a|agr[oô]nom|florestal|minas|processos|manuten[cç][aã]o|infraestrutura|redes|telecom|automa[cç][aã]o industrial/i
+const TIPOS_FORA = new Set([
+  'vacancy_type_internship',
+  'vacancy_type_apprentice',
+  'vacancy_type_trainee',
+  'vacancy_type_talent_pool',
+  'vacancy_type_lecturer',
+  'vacancy_type_summer',
+])
 
 export function cargoGupy(titulo) {
   return CARGO.test(String(titulo ?? '')) && !CARGO_FORA.test(String(titulo ?? ''))
 }
 
 function decodificar(texto) {
-  return texto.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+  return texto
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
 }
 
 export function textoPlano(html) {
@@ -69,7 +107,13 @@ export function textoPlano(html) {
     if (proximo === texto) break
     texto = proximo
   }
-  return texto.replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim().slice(0, DESCRICAO_MAX)
+  return texto
+    .replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\s*\n\s*/g, '\n')
+    .trim()
+    .slice(0, DESCRICAO_MAX)
 }
 
 // "https://zenvia.gupy.io/job/eyJqb2JJZCI6...?jobBoardSource=..." ou ".../jobs/12730085" → { slug, jobId }.
@@ -153,7 +197,13 @@ async function pagina(termo, offset, buscarJson) {
 
 async function jsonDaRede(url) {
   try {
-    const resposta = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36' }, signal: AbortSignal.timeout(TEMPO_MS) })
+    const resposta = await fetch(url, {
+      headers: {
+        accept: 'application/json',
+        'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36',
+      },
+      signal: AbortSignal.timeout(TEMPO_MS),
+    })
     return resposta.ok ? await resposta.json() : null
   } catch {
     return null
@@ -161,7 +211,14 @@ async function jsonDaRede(url) {
 }
 
 // A API devolve as vagas da mais nova para a mais antiga: pagina até sair da janela de `dias`.
-export async function buscar({ dias = 3, limite = undefined, termos = TERMOS, agora = Date.now(), bloqueadas = lerBloqueadas(), buscarJson = jsonDaRede } = {}) {
+export async function buscar({
+  dias = 3,
+  limite = undefined,
+  termos = TERMOS,
+  agora = Date.now(),
+  bloqueadas = lerBloqueadas(),
+  buscarJson = jsonDaRede,
+} = {}) {
   const corte = agora - dias * 24 * 60 * 60 * 1000
   const itens = []
   for (const termo of termos) {
@@ -180,12 +237,22 @@ export async function buscar({ dias = 3, limite = undefined, termos = TERMOS, ag
 // ---------- Respostas às perguntas ----------
 
 export function normalizarTexto(texto) {
-  return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return String(texto ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 }
 
 // "1. Qual sua expectativa salarial? (use somente números)  *" → "Qual sua expectativa salarial? (use somente números)".
 export function limparRotulo(texto) {
-  return String(texto ?? '').replace(/\s+/g, ' ').replace(/^\s*\d+\s*[.)-]\s*/, '').replace(/[\s*✱]+$/, '').replace(/\s*\(opcional\)\s*$/i, '').trim()
+  return String(texto ?? '')
+    .replace(/\s+/g, ' ')
+    .replace(/^\s*\d+\s*[.)-]\s*/, '')
+    .replace(/[\s*✱]+$/, '')
+    .replace(/\s*\(opcional\)\s*$/i, '')
+    .trim()
 }
 
 const SINONIMOS = { yes: 'sim', no: 'nao', true: 'sim', false: 'nao' }
@@ -244,7 +311,8 @@ export function resolverRespostas(campos, respostas = {}, perfil = {}) {
     }
     if (valor === undefined) {
       if (campo.preenchido) continue
-      if (campo.obrigatorio) faltando.push({ chave: campo.chave, rotulo: limparRotulo(campo.rotulo), tipo: campo.tipo, opcoes: (campo.opcoes ?? []).map((o) => o.texto) })
+      if (campo.obrigatorio)
+        faltando.push({ chave: campo.chave, rotulo: limparRotulo(campo.rotulo), tipo: campo.tipo, opcoes: (campo.opcoes ?? []).map((o) => o.texto) })
       continue
     }
     if (['radio', 'select', 'checkbox'].includes(campo.tipo) && campo.opcoes?.length) {
@@ -254,7 +322,8 @@ export function resolverRespostas(campos, respostas = {}, perfil = {}) {
         // Fato do perfil que não bate com nenhuma opção não vale: a pergunta fica em aberto.
         if (origem === 'perfil' && campo.preenchido) continue
         if (origem === 'perfil' && !campo.obrigatorio) continue
-        if (origem === 'perfil') faltando.push({ chave: campo.chave, rotulo: limparRotulo(campo.rotulo), tipo: campo.tipo, opcoes: campo.opcoes.map((o) => o.texto) })
+        if (origem === 'perfil')
+          faltando.push({ chave: campo.chave, rotulo: limparRotulo(campo.rotulo), tipo: campo.tipo, opcoes: campo.opcoes.map((o) => o.texto) })
         else invalidas.push({ chave: campo.chave, rotulo: limparRotulo(campo.rotulo), valor, opcoes: campo.opcoes.map((o) => o.texto) })
         continue
       }
@@ -269,12 +338,15 @@ export function resolverRespostas(campos, respostas = {}, perfil = {}) {
 // ---------- Telas do fluxo de candidatura ----------
 
 const BOTAO_FINAL = /^(concluir|finalizar|enviar|confirmar)( (minha )?candidatura)?$|^(concluir|finalizar|enviar) inscri[cç][aã]o$|^quero me candidatar$/i
-const BOTAO_AVANCAR = /^(salvar e continuar|salvar e avan[cç]ar|continuar|avan[cç]ar|pr[oó]xim[oa]( etapa)?|seguir|ir para a pr[oó]xima etapa|come[cç]ar|iniciar candidatura|candidatar-se|responder agora)$/i
+const BOTAO_AVANCAR =
+  /^(salvar e continuar|salvar e avan[cç]ar|continuar|avan[cç]ar|pr[oó]xim[oa]( etapa)?|seguir|ir para a pr[oó]xima etapa|come[cç]ar|iniciar candidatura|candidatar-se|responder agora)$/i
 const IRREVERSIVEL = /n[aã]o poder[aã]o ser editadas|n[aã]o ser[aá] poss[ií]vel (editar|alterar)|respostas (s[aã]o )?definitivas/i
-const CONCLUIDA = /candidatura (foi )?(conclu[ií]da|enviada|realizada|finalizada|efetuada)|inscri[cç][aã]o (foi )?(conclu[ií]da|realizada)|parab[eé]ns[^.]{0,80}candidat|voc[eê] concluiu (a etapa de cadastro|sua candidatura)|cadastro conclu[ií]do/i
+const CONCLUIDA =
+  /candidatura (foi )?(conclu[ií]da|enviada|realizada|finalizada|efetuada)|inscri[cç][aã]o (foi )?(conclu[ií]da|realizada)|parab[eé]ns[^.]{0,80}candidat|voc[eê] concluiu (a etapa de cadastro|sua candidatura)|cadastro conclu[ií]do/i
 const JA_CANDIDATO = /voc[eê] j[aá] (se candidatou|est[aá] participando|est[aá] inscrit)|candidatura j[aá] (foi )?realizada/i
 const ENCERRADA = /candidaturas (para essa vaga )?(est[aã]o )?encerradas|vaga (foi )?encerrada|n[aã]o est[aá] mais dispon[ií]vel|inscri[cç][oõ]es encerradas/i
-const TESTE = /teste (de |do )?(perfil|personalidade|l[oó]gica|racioc[ií]nio|conhecimentos?|ingl[eê]s|cultura|fit cultural|t[eé]cnico)|iniciar (o )?teste|fazer (o )?teste|come[cç]ar (o )?teste|desafio t[eé]cnico|gamifica/i
+const TESTE =
+  /teste (de |do )?(perfil|personalidade|l[oó]gica|racioc[ií]nio|conhecimentos?|ingl[eê]s|cultura|fit cultural|t[eé]cnico)|iniciar (o )?teste|fazer (o )?teste|come[cç]ar (o )?teste|desafio t[eé]cnico|gamifica/i
 const LOGIN = /login\.gupy\.io\/candidates\/signin|\/signin|\/login/i
 
 // O que a tela pede, a partir do estado lido do navegador.
@@ -293,9 +365,11 @@ export function classificarTela(estado, { clicouFinal = false } = {}) {
   if (semOpcionais) return { tela: 'avancar', botao: semOpcionais }
   const final = botoes.find((b) => BOTAO_FINAL.test(b.texto))
   const avancar = botoes.find((b) => BOTAO_AVANCAR.test(b.texto))
-  if (TESTE.test(`${estado?.h1 ?? ''} ${botoes.map((b) => b.texto).join(' ')}`) && !(estado?.campos ?? []).length) return { tela: 'teste', botao: final ?? avancar ?? null }
+  if (TESTE.test(`${estado?.h1 ?? ''} ${botoes.map((b) => b.texto).join(' ')}`) && !(estado?.campos ?? []).length)
+    return { tela: 'teste', botao: final ?? avancar ?? null }
   if (/\/jobs\/\d+/.test(url) && !/\/candidates\//.test(url)) return { tela: 'vaga' }
-  if ((estado?.campos ?? []).length) return { tela: 'formulario', botao: final ?? avancar ?? null, final: Boolean(final), irreversivel: IRREVERSIVEL.test(texto) }
+  if ((estado?.campos ?? []).length)
+    return { tela: 'formulario', botao: final ?? avancar ?? null, final: Boolean(final), irreversivel: IRREVERSIVEL.test(texto) }
   if (final) return { tela: 'final', botao: final, final: true }
   // Tela de aviso ("as respostas não poderão ser editadas") só abre o formulário: o aviso vale para a tela das perguntas.
   if (avancar) return { tela: 'avancar', botao: avancar }
@@ -403,13 +477,22 @@ const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
 function nav(args, { entrada = undefined, tolerante = false, tempo = 60000 } = {}) {
   try {
-    const saida = execFileSync(NAV, [SERVICO, '--json', ...args], { input: entrada, encoding: 'utf8', timeout: tempo, maxBuffer: 32 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
+    const saida = execFileSync(NAV, [SERVICO, '--json', ...args], {
+      input: entrada,
+      encoding: 'utf8',
+      timeout: tempo,
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
     const dados = JSON.parse(saida.trim().split('\n').pop())
     if (!dados.success && !tolerante) throw new Error(dados.error || `falhou: ${args.join(' ')}`)
     return dados.data
   } catch (erro) {
     if (tolerante) return null
-    const texto = String(erro.stdout || '').trim().split('\n').pop()
+    const texto = String(erro.stdout || '')
+      .trim()
+      .split('\n')
+      .pop()
     let msg = erro.message
     try {
       msg = JSON.parse(texto).error || msg
@@ -470,7 +553,9 @@ export function navegadorReal() {
           await dormir(300)
           // O cabeçalho fixo da Gupy pode cobrir a opção e o clique cair nele: confere e clica pelo DOM.
           const sel = JSON.stringify(opcao.seletor)
-          avaliar(`(() => { const el = document.querySelector(${sel}); if (!el) return; const inp = el.matches('input') ? el : el.querySelector('input') || document.getElementById(el.getAttribute('for') || ''); if (inp && !inp.checked) { el.scrollIntoView({ block: 'center' }); el.click() } })()`)
+          avaliar(
+            `(() => { const el = document.querySelector(${sel}); if (!el) return; const inp = el.matches('input') ? el : el.querySelector('input') || document.getElementById(el.getAttribute('for') || ''); if (inp && !inp.checked) { el.scrollIntoView({ block: 'center' }); el.click() } })()`,
+          )
           await dormir(300)
         }
         return
@@ -481,7 +566,10 @@ export function navegadorReal() {
         await dormir(400)
         nav(['keyboard', 'type', String(valor)])
         await dormir(1200)
-        const opcoes = avaliar(`[...document.querySelectorAll('[role="option"]')].map((o, i) => { o.setAttribute('data-sb-gupy-op', String(i)); return { texto: (o.innerText || '').trim(), seletor: '[data-sb-gupy-op="' + i + '"]' } })`) ?? []
+        const opcoes =
+          avaliar(
+            `[...document.querySelectorAll('[role="option"]')].map((o, i) => { o.setAttribute('data-sb-gupy-op', String(i)); return { texto: (o.innerText || '').trim(), seletor: '[data-sb-gupy-op="' + i + '"]' } })`,
+          ) ?? []
         const texto = escolherOpcao(opcoes, valor)
         const escolhida = opcoes.find((o) => o.texto === texto)
         if (!escolhida) throw new Error(`combobox "${campo.rotulo}": nenhuma opção para "${valor}"`)
@@ -498,7 +586,9 @@ export function navegadorReal() {
     },
     // Candidaturas já feitas (API interna do portal, com a sessão do perfil).
     async candidaturas() {
-      const dados = avaliar(`fetch('https://private-api.gupy.io/selection-process/candidate/applications', { credentials: 'include' }).then((r) => r.ok ? r.json() : null).catch(() => null)`)
+      const dados = avaliar(
+        `fetch('https://private-api.gupy.io/selection-process/candidate/applications', { credentials: 'include' }).then((r) => r.ok ? r.json() : null).catch(() => null)`,
+      )
       return Array.isArray(dados?.results) ? dados.results : null
     },
     // Etapas do processo (página pública da vaga, sem login): testes e entrevistas depois do cadastro.
@@ -507,7 +597,12 @@ export function navegadorReal() {
         const html = await (await fetch(`https://${slug}.gupy.io/jobs/${jobId}`, { signal: AbortSignal.timeout(TEMPO_MS) })).text()
         const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)
         const job = JSON.parse(m[1]).props.pageProps.job
-        return { empresa: job.careerPage?.name ?? null, titulo: job.name ?? null, status: job.status, etapas: (job.jobSteps ?? []).map((e) => ({ nome: e.name, tipo: e.type, categoria: e.category })) }
+        return {
+          empresa: job.careerPage?.name ?? null,
+          titulo: job.name ?? null,
+          status: job.status,
+          etapas: (job.jobSteps ?? []).map((e) => ({ nome: e.name, tipo: e.type, categoria: e.category })),
+        }
       } catch {
         return null
       }
@@ -522,7 +617,10 @@ const RESPOSTAS_SALARIO = /pretens[aã]o|expectativa salarial|sal[aá]rio/i
 // Fluxo da Gupy: abrir a candidatura, passar pelas telas (dados adicionais, perguntas da empresa), conferir a
 // empresa de novo e clicar no botão que conclui. seco=true para antes de qualquer clique que conclui ou que grava
 // respostas que não podem ser editadas depois.
-export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil = null, seco = false, teto = TETO_DIARIO, bloqueadas = lerBloqueadas(), navegador = null, passosMax = 14 } = {}) {
+export async function enviar(
+  vaga,
+  { respostas = {}, curriculoPdf = null, perfil = null, seco = false, teto = TETO_DIARIO, bloqueadas = lerBloqueadas(), navegador = null, passosMax = 14 } = {},
+) {
   const ident = identificar(vaga)
   const id = ident.id
   let empresaDaVaga = vaga?.empresa ?? null
@@ -531,7 +629,8 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
   if (curriculoPdf) detalhes.curriculoPdfIgnorado = curriculoPdf
   const fim = (resultado, extra = {}) => {
     Object.assign(detalhes, extra)
-    if (!seco && !['seco'].includes(resultado)) registrar(id, { estado: resultado, empresa: empresaDaVaga, titulo: vaga?.titulo ?? null, motivo: detalhes.motivo ?? null })
+    if (!seco && !['seco'].includes(resultado))
+      registrar(id, { estado: resultado, empresa: empresaDaVaga, titulo: vaga?.titulo ?? null, motivo: detalhes.motivo ?? null })
     return { resultado, detalhes, screenshots: screenshots.filter(Boolean) }
   }
 
@@ -541,15 +640,18 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
 
   const envios = lerEnvios()
   if (envios[id]?.estado === 'enviada') return { resultado: 'recusada', detalhes: { ...detalhes, motivo: `já enviada em ${envios[id].quando}` }, screenshots }
-  if (!seco && enviadasHoje(envios) >= teto) return { resultado: 'recusada', detalhes: { ...detalhes, motivo: `teto diário da Gupy (${teto}) atingido` }, screenshots }
+  if (!seco && enviadasHoje(envios) >= teto)
+    return { resultado: 'recusada', detalhes: { ...detalhes, motivo: `teto diário da Gupy (${teto}) atingido` }, screenshots }
 
-  const perfilUsado = perfil ?? (() => {
-    try {
-      return JSON.parse(readFileSync(join(dir(), 'respostas.json'), 'utf8'))
-    } catch {
-      return {}
-    }
-  })()
+  const perfilUsado =
+    perfil ??
+    (() => {
+      try {
+        return JSON.parse(readFileSync(join(dir(), 'respostas.json'), 'utf8'))
+      } catch {
+        return {}
+      }
+    })()
   const nav = navegador ?? navegadorReal()
   const confere = (estado, quando) => {
     const nome = algumBloqueado([empresaDaVaga, ident.slug, ...(estado?.empresas ?? [])], bloqueadas)
@@ -573,7 +675,8 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
     const lista = await nav.candidaturas?.()
     const titulo = normalizarTexto(vaga?.titulo)
     const atual = (lista ?? []).find((c) => c.careerPageSubdomain === ident.slug && titulo && normalizarTexto(c.jobName) === titulo)
-    if (atual && Number(atual.jobStepCurrent) >= 1) return fim('recusada', { motivo: `já candidatado (etapa ${atual.jobStepCurrent}/${atual.jobStepCount}, ${atual.applicationStatus})` })
+    if (atual && Number(atual.jobStepCurrent) >= 1)
+      return fim('recusada', { motivo: `já candidatado (etapa ${atual.jobStepCurrent}/${atual.jobStepCount}, ${atual.applicationStatus})` })
     if (atual) detalhes.cadastroEmAndamento = atual.applicationId
   } catch {}
 
@@ -606,7 +709,11 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
       }
       if (tela.tela === 'teste') {
         screenshots.push(await nav.capturar(id, 'teste'))
-        return fim('erro-campos', { motivo: 'etapa de teste dentro da candidatura: quem faz é o candidato', teste: estado.h1 || estado.texto.slice(0, 300), preenchidos })
+        return fim('erro-campos', {
+          motivo: 'etapa de teste dentro da candidatura: quem faz é o candidato',
+          teste: estado.h1 || estado.texto.slice(0, 300),
+          preenchidos,
+        })
       }
       if (tela.tela === 'desconhecida' || !tela.botao) {
         screenshots.push(await nav.capturar(id, 'desconhecido'))
@@ -616,7 +723,13 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
         const { ok, plano, faltando, invalidas } = resolverRespostas(estado.campos, respostas, perfilUsado)
         if (!ok) {
           screenshots.push(await nav.capturar(id, 'campos'))
-          return fim('erro-campos', { motivo: 'perguntas sem resposta', faltando, invalidas, salario: faltando.some((f) => RESPOSTAS_SALARIO.test(f.rotulo)) || undefined, preenchidos })
+          return fim('erro-campos', {
+            motivo: 'perguntas sem resposta',
+            faltando,
+            invalidas,
+            salario: faltando.some((f) => RESPOSTAS_SALARIO.test(f.rotulo)) || undefined,
+            preenchidos,
+          })
         }
         for (const { campo, valor, origem } of plano) {
           await nav.preencher(campo, valor)
@@ -631,7 +744,7 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
         }
       }
       // Antes de todo clique: a empresa lida da tela (2ª checagem), o seco e o teto.
-      const atual = tela.tela === 'formulario' ? (await nav.ler()) ?? estado : estado
+      const atual = tela.tela === 'formulario' ? ((await nav.ler()) ?? estado) : estado
       const barrada = confere(atual, tela.final ? 'antes do clique final' : 'antes de avançar')
       if (barrada) {
         screenshots.push(await nav.capturar(id, 'recusada'))
@@ -640,7 +753,11 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
       const conclui = tela.final || tela.irreversivel
       if (seco && conclui) {
         screenshots.push(await nav.capturar(id, 'seco'))
-        return fim('seco', { parouEm: tela.final ? `botão final "${tela.botao.texto}"` : `respostas definitivas ("${tela.botao.texto}")`, empresaNaTela: atual?.empresas ?? [], preenchidos })
+        return fim('seco', {
+          parouEm: tela.final ? `botão final "${tela.botao.texto}"` : `respostas definitivas ("${tela.botao.texto}")`,
+          empresaNaTela: atual?.empresas ?? [],
+          preenchidos,
+        })
       }
       if (tela.final) {
         screenshots.push(await nav.capturar(id, 'antes'))
@@ -651,7 +768,13 @@ export async function enviar(vaga, { respostas = {}, curriculoPdf = null, perfil
       const antesUrl = atual?.url
       await nav.clicar(tela.botao.seletor)
       const depois = await nav.ler()
-      if (depois?.url === antesUrl && JSON.stringify(depois?.campos ?? []) === JSON.stringify(atual?.campos ?? []) && (depois?.h1 ?? '') === (atual?.h1 ?? '') && passo > 0 && !clicouFinal) {
+      if (
+        depois?.url === antesUrl &&
+        JSON.stringify(depois?.campos ?? []) === JSON.stringify(atual?.campos ?? []) &&
+        (depois?.h1 ?? '') === (atual?.h1 ?? '') &&
+        passo > 0 &&
+        !clicouFinal
+      ) {
         // Mesma tela depois do clique: erro de validação da página.
         const erros = String(depois?.texto ?? '').match(/[^.]*(obrigat[oó]ri|inv[aá]lid|preencha|selecione)[^.]*\./gi)
         if (erros?.length) {
@@ -701,4 +824,3 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exitCode = 1
   })
 }
-

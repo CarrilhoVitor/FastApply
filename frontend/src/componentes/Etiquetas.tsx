@@ -3,7 +3,10 @@ import { cn } from '@/lib/cn'
 
 export function EtiquetaEtapa({ etapa }: { etapa: Etapa }) {
   return (
-    <span className="inline-flex h-7 items-center gap-2 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap" style={{ color: COR_ETAPA[etapa], background: `color-mix(in srgb, ${COR_ETAPA[etapa]} 13%, transparent)` }}>
+    <span
+      className="inline-flex h-7 items-center gap-2 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap"
+      style={{ color: COR_ETAPA[etapa], background: `color-mix(in srgb, ${COR_ETAPA[etapa]} 13%, transparent)` }}
+    >
       {NOME_ETAPA[etapa]}
     </span>
   )
@@ -11,11 +14,15 @@ export function EtiquetaEtapa({ etapa }: { etapa: Etapa }) {
 
 export function Aderencia({ nota, className }: { nota: number; className?: string }) {
   return (
-    <span title="Quanto a vaga combina com você, de 0 a 10" className={cn('inline-flex items-center gap-1.5 text-[13px] font-semibold tabular-nums', className)}>
+    <span
+      title="Quanto a vaga combina com você, de 0 a 10"
+      className={cn('inline-flex items-center gap-1.5 text-[13px] font-semibold tabular-nums', className)}
+    >
       <span className="h-1.5 w-8 overflow-hidden rounded-full bg-suave" aria-hidden>
         <span className="block h-full rounded-full bg-tinta" style={{ width: `${nota * 10}%` }} />
       </span>
-      <span className="sr-only">Combina </span>{nota}
+      <span className="sr-only">Combina </span>
+      {nota}
     </span>
   )
 }

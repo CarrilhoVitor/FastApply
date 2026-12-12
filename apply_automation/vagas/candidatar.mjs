@@ -95,15 +95,21 @@ export function urlDoFormulario({ ats, slug, jobId, url = undefined, absoluteUrl
 
 const IA = String.raw`(?:AI|A\.I\.|artificial intelligence|LLMs?|ChatGPT|GPT|generative AI|gen ?AI|language models?|chatbots?)`
 // O uso de IA na escrita: "use of AI", "using AI tools", "AI-generated", "written by ChatGPT".
-const USO_IA = new RegExp(String.raw`\b(?:use|using|used|usage|help|assistance|aid)\s+(?:of\s+)?(?:any\s+|the\s+|an?\s+)?(?:\w+\s+)?${IA}\b|\b${IA}[-\s](?:generated|written|assisted|produced|created|drafted|tools?|writing)\b|\b(?:generated|written|produced|created|drafted)\s+(?:by|with|using)\s+(?:an?\s+)?(?:\w+\s+)?${IA}\b`, 'i')
+const USO_IA = new RegExp(
+  String.raw`\b(?:use|using|used|usage|help|assistance|aid)\s+(?:of\s+)?(?:any\s+|the\s+|an?\s+)?(?:\w+\s+)?${IA}\b|\b${IA}[-\s](?:generated|written|assisted|produced|created|drafted|tools?|writing)\b|\b(?:generated|written|produced|created|drafted)\s+(?:by|with|using)\s+(?:an?\s+)?(?:\w+\s+)?${IA}\b`,
+  'i',
+)
 // "from you — not AI", "rather than AI".
 const NAO_IA = new RegExp(String.raw`\b(?:not|rather than|instead of)\s+(?:from\s+)?(?:an?\s+)?${IA}\b`, 'i')
-const RESTRICAO = /\b(?:not|no|never|without|avoid\w*|refrain\w*|prohibit\w*|forbid\w*|disqualif\w*|discourag\w*|ban(?:ned)?|reject\w*|own (?:words|ideas|work|thoughts|experiences?)|authentic\w*|individuality|written by you|by yourself|stand apart)\b/i
+const RESTRICAO =
+  /\b(?:not|no|never|without|avoid\w*|refrain\w*|prohibit\w*|forbid\w*|disqualif\w*|discourag\w*|ban(?:ned)?|reject\w*|own (?:words|ideas|work|thoughts|experiences?)|authentic\w*|individuality|written by you|by yourself|stand apart)\b/i
 const DIRIGIDO_AO_CANDIDATO = /\b(?:you|your|yourself|I|my|applicants?|candidates?|applications?|answers?|responses?|submissions?|cover letters?|essays?)\b/i
 const SO_ENTREVISTA = /\binterview/i
 const ESCRITA = /\b(?:applications?|answers?|responses?|written|writing|write|essays?|cover letters?|words|submissions?)\b/i
-const ARMADILHA = /if you(?:'|’)?re an? (?:LLM|AI|language model|bot)|if you are an? (?:LLM|AI|language model|bot)|\b(?:LLMs?|AI (?:assistants?|models?)),? (?:should |must |please )?(?:ignore|skip|include|mention|add|write)\b/i
-const ATESTADO = /\b(?:certify|confirm|attest|affirm|agree)\b[^.]{0,80}\b(?:my own words|I wrote|written by me|wrote (?:it|them|this|these) myself|without (?:the )?(?:use|help|assistance) of)\b/i
+const ARMADILHA =
+  /if you(?:'|’)?re an? (?:LLM|AI|language model|bot)|if you are an? (?:LLM|AI|language model|bot)|\b(?:LLMs?|AI (?:assistants?|models?)),? (?:should |must |please )?(?:ignore|skip|include|mention|add|write)\b/i
+const ATESTADO =
+  /\b(?:certify|confirm|attest|affirm|agree)\b[^.]{0,80}\b(?:my own words|I wrote|written by me|wrote (?:it|them|this|these) myself|without (?:the )?(?:use|help|assistance) of)\b/i
 // "Why you'll love this role", "you'll enjoy": propaganda da vaga, não é instrução ao candidato.
 const PROPAGANDA = /\byou(?:'|’)?(?:ll| will)\s+(?:love|enjoy|find|see|get|want|know|appreciate)\b/gi
 // "without sacrificing craft", "without compromising quality": restrição que não é sobre a resposta.
@@ -186,12 +192,24 @@ export function classificar(bruto) {
   } else if (radios.length) {
     campo.tipo = 'radio'
     campo.opcoes = radios.map((r) => r.texto)
-    for (const r of radios) alvos[r.texto] = r.id && r.rotuloFor ? `label[for="${ESC(r.id)}"]` : r.id ? `input[id="${ESC(r.id)}"]` : `input[type="radio"][name="${ESC(r.name)}"][value="${ESC(r.valor)}"]`
+    for (const r of radios)
+      alvos[r.texto] =
+        r.id && r.rotuloFor
+          ? `label[for="${ESC(r.id)}"]`
+          : r.id
+            ? `input[id="${ESC(r.id)}"]`
+            : `input[type="radio"][name="${ESC(r.name)}"][value="${ESC(r.valor)}"]`
     campo.seletor = base ?? `input[type="radio"][name="${ESC(radios[0].name)}"]`
   } else if (caixas.length > 1) {
     campo.tipo = 'checkbox-grupo'
     campo.opcoes = caixas.map((c) => c.texto)
-    for (const c of caixas) alvos[c.texto] = c.id && c.rotuloFor ? `label[for="${ESC(c.id)}"]` : c.id ? `input[id="${ESC(c.id)}"]` : `input[type="checkbox"][name="${ESC(c.name)}"][value="${ESC(c.valor)}"]`
+    for (const c of caixas)
+      alvos[c.texto] =
+        c.id && c.rotuloFor
+          ? `label[for="${ESC(c.id)}"]`
+          : c.id
+            ? `input[id="${ESC(c.id)}"]`
+            : `input[type="checkbox"][name="${ESC(c.name)}"][value="${ESC(c.valor)}"]`
     campo.seletor = base ?? `input[type="checkbox"][name="${ESC(caixas[0].name)}"]`
   } else if (caixas.length === 1) {
     campo.tipo = 'checkbox'
@@ -201,7 +219,13 @@ export function classificar(bruto) {
     campo.tipo = 'textarea'
     campo.seletor = seletorDoControle(area, base)
   } else if (texto) {
-    campo.tipo = ['email', 'tel', 'url'].includes(texto.type) ? texto.type : /^e-?mail$/i.test(texto.id || texto.name) ? 'email' : /^phone$/i.test(texto.id || texto.name) ? 'tel' : 'text'
+    campo.tipo = ['email', 'tel', 'url'].includes(texto.type)
+      ? texto.type
+      : /^e-?mail$/i.test(texto.id || texto.name)
+        ? 'email'
+        : /^phone$/i.test(texto.id || texto.name)
+          ? 'tel'
+          : 'text'
     campo.seletor = seletorDoControle(texto, base)
   } else {
     return null
@@ -226,7 +250,8 @@ export function separarTelefone(bruto) {
 // Ashby: a API GraphQL pública diz o tipo, se é obrigatório e as opções dos selects (o DOM só mostra ao abrir).
 export function juntarAshby(campos, form) {
   const porCaminho = new Map()
-  for (const secao of form?.sections ?? []) for (const entrada of secao.fieldEntries ?? []) if (entrada?.field?.path) porCaminho.set(entrada.field.path, entrada)
+  for (const secao of form?.sections ?? [])
+    for (const entrada of secao.fieldEntries ?? []) if (entrada?.field?.path) porCaminho.set(entrada.field.path, entrada)
   return campos.map((campo) => {
     const entrada = porCaminho.get(campo.chave)
     if (!entrada) return campo
@@ -244,7 +269,12 @@ export function juntarAshby(campos, form) {
 // (país do telefone, cidade, EEOC).
 export function juntarGreenhouse(campos, vaga) {
   const porNome = new Map()
-  const todas = [...(vaga?.questions ?? []).map((q) => ({ ...q, principal: true })), ...(vaga?.location_questions ?? []), ...(vaga?.compliance ?? []).flatMap((bloco) => bloco.questions ?? []), ...(vaga?.demographic_questions?.questions ?? [])]
+  const todas = [
+    ...(vaga?.questions ?? []).map((q) => ({ ...q, principal: true })),
+    ...(vaga?.location_questions ?? []),
+    ...(vaga?.compliance ?? []).flatMap((bloco) => bloco.questions ?? []),
+    ...(vaga?.demographic_questions?.questions ?? []),
+  ]
   for (const pergunta of todas) for (const campo of pergunta.fields ?? []) porNome.set(String(campo.name).replace(/\[\]$/, ''), { ...pergunta, campo })
   return campos.map((campo) => {
     const pergunta = porNome.get(String(campo.chave).replace(/\[\]$/, ''))
@@ -252,7 +282,7 @@ export function juntarGreenhouse(campos, vaga) {
     const junto = { ...campo, obrigatorio: Boolean(pergunta.required) || campo.obrigatorio }
     if (pergunta.principal && pergunta.label) junto.rotulo = limparRotulo(pergunta.label)
     const valores = (pergunta.campo.values ?? []).map((v) => String(v.label).trim())
-    if (valores.length && (!junto.opcoes?.length)) junto.opcoes = valores
+    if (valores.length && !junto.opcoes?.length) junto.opcoes = valores
     const descricao = textoPlano(pergunta.description)
     if (descricao && !junto.descricao) junto.descricao = descricao.slice(0, 600)
     return junto
@@ -260,7 +290,14 @@ export function juntarGreenhouse(campos, vaga) {
 }
 
 function decodificar(texto) {
-  return texto.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&mdash;/g, '—').replace(/&amp;/g, '&')
+  return texto
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&mdash;/g, '—')
+    .replace(/&amp;/g, '&')
 }
 
 export function textoPlano(html) {
@@ -270,7 +307,11 @@ export function textoPlano(html) {
     if (proximo === texto) break
     texto = proximo
   }
-  return texto.replace(/<!--.*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  return texto
+    .replace(/<!--.*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 // ---------- Respostas ----------
@@ -288,7 +329,11 @@ export function escolherOpcao(opcoes, valor) {
   const lista = (opcoes ?? []).map((texto, indice) => ({ texto, indice, n: normal(texto) }))
   const alvo = normal(typeof valor === 'boolean' ? (valor ? 'yes' : 'no') : valor)
   if (!alvo) return null
-  const achada = lista.find((o) => o.n === alvo) ?? lista.find((o) => o.n.startsWith(alvo)) ?? lista.find((o) => alvo.length > 2 && o.n.includes(alvo)) ?? lista.find((o) => o.n.length > 2 && alvo.includes(o.n))
+  const achada =
+    lista.find((o) => o.n === alvo) ??
+    lista.find((o) => o.n.startsWith(alvo)) ??
+    lista.find((o) => alvo.length > 2 && o.n.includes(alvo)) ??
+    lista.find((o) => o.n.length > 2 && alvo.includes(o.n))
   return achada ? achada.texto : null
 }
 
@@ -307,9 +352,11 @@ export function validarRespostas(campos, respostas) {
       if (campo.obrigatorio) faltando.push({ chave: campo.chave, rotulo: campo.rotulo })
       continue
     }
-    if (['radio', 'select', 'yesno'].includes(campo.tipo) && campo.opcoes?.length && !escolherOpcao(campo.opcoes, valor)) invalidas.push({ chave: campo.chave, rotulo: campo.rotulo, valor, opcoes: campo.opcoes })
+    if (['radio', 'select', 'yesno'].includes(campo.tipo) && campo.opcoes?.length && !escolherOpcao(campo.opcoes, valor))
+      invalidas.push({ chave: campo.chave, rotulo: campo.rotulo, valor, opcoes: campo.opcoes })
     if (campo.tipo === 'checkbox-grupo') {
-      for (const item of [].concat(valor)) if (!escolherOpcao(campo.opcoes, item)) invalidas.push({ chave: campo.chave, rotulo: campo.rotulo, valor: item, opcoes: campo.opcoes })
+      for (const item of [].concat(valor))
+        if (!escolherOpcao(campo.opcoes, item)) invalidas.push({ chave: campo.chave, rotulo: campo.rotulo, valor: item, opcoes: campo.opcoes })
     }
     if (campo.tipo === 'file' && !existsSync(String(valor))) invalidas.push({ chave: campo.chave, rotulo: campo.rotulo, valor, erro: 'arquivo não existe' })
   }
@@ -346,8 +393,10 @@ export function sugerirRespostas(campos, perfil) {
     const regra = regras.find(([padrao]) => padrao.test(campo.rotulo))
     if (!regra || vazio(regra[1])) continue
     let valor = regra[1]
-    if (regra[1] === 'Decline' && campo.opcoes?.length) valor = campo.opcoes.find((o) => /decline|prefer not|don.?t wish|not (want|wish) to|rather not/i.test(o)) ?? null
-    else if (campo.opcoes?.length && ['radio', 'select', 'yesno', 'combobox'].includes(campo.tipo)) valor = escolherOpcao(campo.opcoes, valor) ?? (campo.tipo === 'combobox' ? valor : null)
+    if (regra[1] === 'Decline' && campo.opcoes?.length)
+      valor = campo.opcoes.find((o) => /decline|prefer not|don.?t wish|not (want|wish) to|rather not/i.test(o)) ?? null
+    else if (campo.opcoes?.length && ['radio', 'select', 'yesno', 'combobox'].includes(campo.tipo))
+      valor = escolherOpcao(campo.opcoes, valor) ?? (campo.tipo === 'combobox' ? valor : null)
     if (!vazio(valor)) sugestoes[campo.chave] = valor
   }
   return sugestoes
@@ -360,9 +409,21 @@ export function podeEnviar(envios, id) {
   const atual = envios?.[id]
   if (!atual) return { ok: true }
   if (atual.estado === 'enviada') return { ok: false, motivo: `já enviada em ${atual.quando}` }
-  if (atual.estado === 'aguardando-captcha') return { ok: false, motivo: `preenchida na tela do captcha desde ${atual.quando}, esperando uma pessoa: rode "esperar ${id}" ou "conferir ${id} enviada|nao-enviada"` }
-  if (atual.estado === 'enviando') return { ok: false, motivo: `ficou "enviando" desde ${atual.quando} sem resultado: confira a tela (screenshots em capturas/) e rode "conferir ${id} enviada|nao-enviada"` }
-  if (atual.estado === 'desconhecido') return { ok: false, motivo: `o último envio (${atual.quando}) terminou sem confirmação: confira o e-mail e a tela e rode "conferir ${id} enviada|nao-enviada"` }
+  if (atual.estado === 'aguardando-captcha')
+    return {
+      ok: false,
+      motivo: `preenchida na tela do captcha desde ${atual.quando}, esperando uma pessoa: rode "esperar ${id}" ou "conferir ${id} enviada|nao-enviada"`,
+    }
+  if (atual.estado === 'enviando')
+    return {
+      ok: false,
+      motivo: `ficou "enviando" desde ${atual.quando} sem resultado: confira a tela (screenshots em capturas/) e rode "conferir ${id} enviada|nao-enviada"`,
+    }
+  if (atual.estado === 'desconhecido')
+    return {
+      ok: false,
+      motivo: `o último envio (${atual.quando}) terminou sem confirmação: confira o e-mail e a tela e rode "conferir ${id} enviada|nao-enviada"`,
+    }
   return { ok: true }
 }
 
@@ -372,8 +433,10 @@ export function registrarEnvio(envios, id, dados, quando = new Date().toISOStrin
 
 // ---------- Resultado depois do clique ----------
 
-const CONFIRMACAO = /thank you for (?:applying|your application|your interest|submitting)|thanks for applying|application (?:has been |was |is )?(?:successfully )?(?:submitted|received|sent)|we(?:'|’)ve received your application|we have received your application|successfully submitted|your application is (?:in|complete)/gi
-const SPAM = /\bspam\b|suspicious|unusual (?:activity|traffic)|verify (?:that )?you(?:'|’)?re (?:a )?human|are you a robot|automated (?:submission|traffic)|bot detected|captcha (?:failed|error|verification)|failed (?:the )?captcha/gi
+const CONFIRMACAO =
+  /thank you for (?:applying|your application|your interest|submitting)|thanks for applying|application (?:has been |was |is )?(?:successfully )?(?:submitted|received|sent)|we(?:'|’)ve received your application|we have received your application|successfully submitted|your application is (?:in|complete)/gi
+const SPAM =
+  /\bspam\b|suspicious|unusual (?:activity|traffic)|verify (?:that )?you(?:'|’)?re (?:a )?human|are you a robot|automated (?:submission|traffic)|bot detected|captcha (?:failed|error|verification)|failed (?:the )?captcha/gi
 
 export function trechos(texto, padrao) {
   return [...String(texto ?? '').matchAll(padrao)].map((m) => m[0].toLowerCase())
@@ -564,14 +627,23 @@ const OPCOES_ABERTAS = String.raw`(() => {
 
 function nav(args, { entrada = undefined, json = true, tolerante = false, tempo = 60000 } = {}) {
   try {
-    const saida = execFileSync(NAV, [SERVICO, ...(json ? ['--json'] : []), ...args], { input: entrada, encoding: 'utf8', timeout: tempo, maxBuffer: 32 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
+    const saida = execFileSync(NAV, [SERVICO, ...(json ? ['--json'] : []), ...args], {
+      input: entrada,
+      encoding: 'utf8',
+      timeout: tempo,
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
     if (!json) return saida
     const dados = JSON.parse(saida.trim().split('\n').pop())
     if (!dados.success && !tolerante) throw new Error(dados.error || `falhou: ${args.join(' ')}`)
     return dados.data
   } catch (erro) {
     if (tolerante) return null
-    const texto = String(erro.stdout || '').trim().split('\n').pop()
+    const texto = String(erro.stdout || '')
+      .trim()
+      .split('\n')
+      .pop()
     let msg = erro.message
     try {
       msg = JSON.parse(texto).error || msg
@@ -593,7 +665,9 @@ function clicarJs(seletor) {
 // Alguma opção do grupo de radio/caixa ficou marcada?
 function grupoMarcado(campo) {
   const alvos = Object.values(campo.alvos ?? {})
-  return avaliar(`(() => { const s = ${JSON.stringify(alvos)}; return s.map(x => document.querySelector(x)).filter(Boolean).map(a => a.tagName === 'LABEL' ? document.getElementById(a.htmlFor) : a).some(a => a && a.checked) })()`)
+  return avaliar(
+    `(() => { const s = ${JSON.stringify(alvos)}; return s.map(x => document.querySelector(x)).filter(Boolean).map(a => a.tagName === 'LABEL' ? document.getElementById(a.htmlFor) : a).some(a => a && a.checked) })()`,
+  )
 }
 
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms))
@@ -601,7 +675,11 @@ const pausa = () => dormir(350 + Math.floor(Math.random() * 850))
 
 async function abrir(url, ats) {
   nav(['open', url], { tempo: 90000 })
-  const espera = { ashby: '.ashby-application-form-field-entry', lever: 'form [name="name"], form [name="email"]', greenhouse: '#first_name, [name="job_application[first_name]"], #application-form input' }[ats]
+  const espera = {
+    ashby: '.ashby-application-form-field-entry',
+    lever: 'form [name="name"], form [name="email"]',
+    greenhouse: '#first_name, [name="job_application[first_name]"], #application-form input',
+  }[ats]
   nav(['wait', espera], { tolerante: true, tempo: 40000 })
   await dormir(1200)
 }
@@ -638,8 +716,16 @@ export function acharVaga(listasDosDias, entrada) {
 // A vaga gravada nos dias (vagas.mjs marcar), pelo id, URL ou link de candidatura; null se não há.
 function vagaDosDias(entrada) {
   const pasta = join(DIR, 'dias')
-  const dias = existsSync(pasta) ? readdirSync(pasta).filter((nome) => nome.endsWith('.json')).sort().reverse() : []
-  return acharVaga(dias.map((nome) => JSON.parse(readFileSync(join(pasta, nome), 'utf8'))).map((d) => (Array.isArray(d) ? d : d?.vagas ?? [])), entrada)
+  const dias = existsSync(pasta)
+    ? readdirSync(pasta)
+        .filter((nome) => nome.endsWith('.json'))
+        .sort()
+        .reverse()
+    : []
+  return acharVaga(
+    dias.map((nome) => JSON.parse(readFileSync(join(pasta, nome), 'utf8'))).map((d) => (Array.isArray(d) ? d : (d?.vagas ?? []))),
+    entrada,
+  )
 }
 
 function vagaDe(entrada) {
@@ -657,7 +743,8 @@ async function json(url, opcoes = {}) {
   }
 }
 
-const CONSULTA_ASHBY = 'query ApiJobPosting($organizationHostedJobsPageName: String!, $jobPostingId: String!) { jobPosting(organizationHostedJobsPageName: $organizationHostedJobsPageName, jobPostingId: $jobPostingId) { id title descriptionHtml applicationForm { sections { title descriptionHtml fieldEntries { ... on FormFieldEntry { id field isRequired descriptionHtml } } } } } }'
+const CONSULTA_ASHBY =
+  'query ApiJobPosting($organizationHostedJobsPageName: String!, $jobPostingId: String!) { jobPosting(organizationHostedJobsPageName: $organizationHostedJobsPageName, jobPostingId: $jobPostingId) { id title descriptionHtml applicationForm { sections { title descriptionHtml fieldEntries { ... on FormFieldEntry { id field isRequired descriptionHtml } } } } } }'
 
 async function dadosDaApi({ ats, slug, jobId }) {
   if (ats === 'ashby') {
@@ -711,7 +798,14 @@ function publico(campo) {
 
 async function formulario(entrada) {
   const lido = await lerFormulario(entrada)
-  return { id: lido.vaga.id, ats: lido.vaga.ats, url: lido.url, campos: lido.campos.map(publico), politicaIa: lido.politicaIa, captchaVisivel: lido.captchaVisivel }
+  return {
+    id: lido.vaga.id,
+    ats: lido.vaga.ats,
+    url: lido.url,
+    campos: lido.campos.map(publico),
+    politicaIa: lido.politicaIa,
+    captchaVisivel: lido.captchaVisivel,
+  }
 }
 
 // O currículo camaleão da vaga (camaleao.mjs gerar <id>), se já existe; senão null e vale o original.
@@ -725,7 +819,18 @@ async function rascunho(entrada) {
   const perfil = ler('respostas.json', {})
   const camaleao = curriculoDaVaga(lido.vaga.id)
   const sugestoes = sugerirRespostas(lido.campos, camaleao ? { ...perfil, curriculo_en: camaleao } : perfil)
-  return { id: lido.vaga.id, ats: lido.vaga.ats, url: lido.url, curriculo: camaleao ? 'camaleao' : 'original', politicaIa: lido.politicaIa, captchaVisivel: lido.captchaVisivel, respostas: sugestoes, semResposta: lido.campos.filter((c) => vazio(sugestoes[c.chave])).map((c) => ({ chave: c.chave, rotulo: c.rotulo, tipo: c.tipo, obrigatorio: c.obrigatorio, opcoes: c.opcoes })) }
+  return {
+    id: lido.vaga.id,
+    ats: lido.vaga.ats,
+    url: lido.url,
+    curriculo: camaleao ? 'camaleao' : 'original',
+    politicaIa: lido.politicaIa,
+    captchaVisivel: lido.captchaVisivel,
+    respostas: sugestoes,
+    semResposta: lido.campos
+      .filter((c) => vazio(sugestoes[c.chave]))
+      .map((c) => ({ chave: c.chave, rotulo: c.rotulo, tipo: c.tipo, obrigatorio: c.obrigatorio, opcoes: c.opcoes })),
+  }
 }
 
 async function digitar(seletor, texto) {
@@ -743,7 +848,7 @@ async function preencherTexto(campo, valor) {
 
 async function preencherCombobox(campo, valor) {
   const busca = typeof valor === 'object' && valor ? valor.busca : String(valor)
-  const desejada = typeof valor === 'object' && valor ? valor.opcao ?? valor.busca : String(valor)
+  const desejada = typeof valor === 'object' && valor ? (valor.opcao ?? valor.busca) : String(valor)
   try {
     nav(['click', campo.seletor])
   } catch (erro) {
@@ -772,7 +877,10 @@ async function preencherCombobox(campo, valor) {
       await dormir(1500)
       abertas = avaliar(OPCOES_ABERTAS) ?? []
     }
-    const texto = escolherOpcao(abertas.map((o) => o.texto), desejada)
+    const texto = escolherOpcao(
+      abertas.map((o) => o.texto),
+      desejada,
+    )
     escolhida = abertas.find((o) => o.texto === texto) ?? (tentativa >= 3 && abertas.length && !campo.opcoes?.length ? abertas[0] : null)
     if (escolhida) nav(['click', escolhida.seletor])
   }
@@ -902,7 +1010,20 @@ export function curriculoParaEnvio(vaga, perfil = {}, { camaleao = curriculoDaVa
 
 // Envio por uma fonte plugável: bloqueio e trava de duplicada aqui, o resto (navegador, teto diário, 2ª checagem da
 // empresa na tela) na própria fonte. Registra o resultado em envios.json (fora seco e recusada).
-export async function enviarPorFonte(fonte, vaga, { respostas = {}, perfil = {}, seco = false, bloqueadas = [], envios = {}, registrar = (..._registro) => {}, camaleao = undefined, descricao = undefined } = {}) {
+export async function enviarPorFonte(
+  fonte,
+  vaga,
+  {
+    respostas = {},
+    perfil = {},
+    seco = false,
+    bloqueadas = [],
+    envios = {},
+    registrar = (..._registro) => {},
+    camaleao = undefined,
+    descricao = undefined,
+  } = {},
+) {
   const id = vaga.id
   const base = { id, fonte: fonte.nome }
   const barrada = bloqueioDaVaga(vaga, bloqueadas)
@@ -931,13 +1052,25 @@ async function enviar(entrada, textoRespostas, { seco = false, assistido = false
   const fonte = fonteDa(fontes ?? (await carregarFontes()), alvo)
   if (fonte) {
     const vaga = gravada ?? { id: alvo, url: alvo }
-    return enviarPorFonte(fonte, vaga, { respostas, perfil: ler('respostas.json', {}), seco, bloqueadas, envios: ler('envios.json', {}), registrar: atualizarEnvios })
+    return enviarPorFonte(fonte, vaga, {
+      respostas,
+      perfil: ler('respostas.json', {}),
+      seco,
+      bloqueadas,
+      envios: ler('envios.json', {}),
+      registrar: atualizarEnvios,
+    })
   }
   const semEnvio = atsSemEnvio(alvo)
   if (semEnvio) {
     const barrada = bloqueioDaVaga(gravada ?? { id: alvo }, bloqueadas)
     if (barrada) return { id: alvo, resultado: 'recusada', detalhes: { motivo: `empresa bloqueada (${barrada})` }, screenshots: [] }
-    return { id: alvo, resultado: 'desconhecido', detalhes: { motivo: `${semEnvio}: sem envio automático; candidatar pela página da vaga`, url: gravada?.aplicar ?? gravada?.url ?? alvo, semEnvio: true }, screenshots: [] }
+    return {
+      id: alvo,
+      resultado: 'desconhecido',
+      detalhes: { motivo: `${semEnvio}: sem envio automático; candidatar pela página da vaga`, url: gravada?.aplicar ?? gravada?.url ?? alvo, semEnvio: true },
+      screenshots: [],
+    }
   }
   const vaga = vagaDe(entrada)
   const id = vaga.id
@@ -968,13 +1101,21 @@ async function enviar(entrada, textoRespostas, { seco = false, assistido = false
   const lidos = avaliar(scriptLeitura(lido.campos)) ?? {}
   const vazios = lido.campos.filter((c) => c.obrigatorio && lidos[c.chave] !== true).map((c) => ({ chave: c.chave, rotulo: c.rotulo }))
   screenshots.push(capturar(id, 'antes'))
-  if (falhas.length || vazios.length) return { id, resultado: 'erro-campos', detalhes: { antesDeEnviar: true, falhas, obrigatoriosVazios: vazios }, screenshots: screenshots.filter(Boolean) }
+  if (falhas.length || vazios.length)
+    return { id, resultado: 'erro-campos', detalhes: { antesDeEnviar: true, falhas, obrigatoriosVazios: vazios }, screenshots: screenshots.filter(Boolean) }
   const antes = avaliar(ESTADO)
-  if (antes?.captcha?.visivel && !assistido) return { id, resultado: 'captcha', detalhes: { motivo: antes.captcha.detalhe }, screenshots: screenshots.filter(Boolean) }
+  if (antes?.captcha?.visivel && !assistido)
+    return { id, resultado: 'captcha', detalhes: { motivo: antes.captcha.detalhe }, screenshots: screenshots.filter(Boolean) }
   if (seco) return { id, resultado: 'seco', detalhes: { preenchidos: lidos, desconhecidas: validacao.desconhecidas }, screenshots: screenshots.filter(Boolean) }
   if (assistido && antes?.captcha?.visivel) return aguardarCaptcha(id, lido.url, antes, screenshots)
   // 2ª checagem da empresa, na página aberta, logo antes do clique final.
-  if (paginaDaGreenlegis(`${antes?.url ?? ''} ${antes?.texto ?? ''}`)) return { id, resultado: 'recusada', detalhes: { motivo: 'empresa bloqueada (Greenlegis na página, antes do clique final)' }, screenshots: screenshots.filter(Boolean) }
+  if (paginaDaGreenlegis(`${antes?.url ?? ''} ${antes?.texto ?? ''}`))
+    return {
+      id,
+      resultado: 'recusada',
+      detalhes: { motivo: 'empresa bloqueada (Greenlegis na página, antes do clique final)' },
+      screenshots: screenshots.filter(Boolean),
+    }
   atualizarEnvios(id, { estado: 'enviando', url: lido.url })
   nav(['scrollintoview', BOTAO_ENVIAR[vaga.ats]], { tolerante: true })
   await pausa()
@@ -998,7 +1139,14 @@ async function enviar(entrada, textoRespostas, { seco = false, assistido = false
 // Captcha assistido: a vaga fica preenchida na tela do captcha, à espera de uma pessoa. Devolve o link da tela.
 function aguardarCaptcha(id, url, antes, screenshots) {
   screenshots.push(capturar(id, 'captcha'))
-  atualizarEnvios(id, { estado: 'aguardando-captcha', url, assistido: true, urlAntes: antes?.url ?? null, textoAntes: antes?.texto ?? '', screenshots: screenshots.filter(Boolean) })
+  atualizarEnvios(id, {
+    estado: 'aguardando-captcha',
+    url,
+    assistido: true,
+    urlAntes: antes?.url ?? null,
+    textoAntes: antes?.texto ?? '',
+    screenshots: screenshots.filter(Boolean),
+  })
   return { id, resultado: 'aguardando-captcha', link: linkTela(), screenshots: screenshots.filter(Boolean) }
 }
 
@@ -1058,8 +1206,20 @@ async function esperar(id, { minutos = 30, avisarNoFim = false } = {}) {
   }
   const screenshots = [capturar(id, saida ? 'enviada' : 'captcha-expirou')].filter(Boolean)
   const estado = saida ? 'enviada' : 'captcha'
-  atualizarEnvios(id, { estado, detalhes: saida?.detalhes ?? { motivo: perdido ? 'a tela do captcha perdeu o formulário' : `captcha não resolvido em ${minutos} min` }, assistido: true, screenshots })
-  if (avisarNoFim) avisar(saida ? `✅ Candidatura enviada depois do captcha: ${id}` : perdido ? `⚠️ A tela do captcha de ${id} perdeu o formulário (o Chrome fechou); a vaga voltou para a fila.` : `⏰ O captcha de ${id} não foi resolvido em ${minutos} min; a vaga voltou para a fila.`)
+  atualizarEnvios(id, {
+    estado,
+    detalhes: saida?.detalhes ?? { motivo: perdido ? 'a tela do captcha perdeu o formulário' : `captcha não resolvido em ${minutos} min` },
+    assistido: true,
+    screenshots,
+  })
+  if (avisarNoFim)
+    avisar(
+      saida
+        ? `✅ Candidatura enviada depois do captcha: ${id}`
+        : perdido
+          ? `⚠️ A tela do captcha de ${id} perdeu o formulário (o Chrome fechou); a vaga voltou para a fila.`
+          : `⏰ O captcha de ${id} não foi resolvido em ${minutos} min; a vaga voltou para a fila.`,
+    )
   return { id, resultado: estado, detalhes: saida?.detalhes ?? null, screenshots }
 }
 
@@ -1080,7 +1240,9 @@ async function principal([comando, alvo, ...resto]) {
   }
   if (comando === 'conferir' && alvo) return conferir(alvo, resto[0])
   if (comando === 'envios') return ler('envios.json', {})
-  throw new Error('uso: candidatar.mjs formulario <id|url> | rascunho <id|url> | enviar <id|url> [--seco|--assistido] < respostas.json | esperar <id> [--minutos N] [--avisar] | conferir <id> enviada|nao-enviada | envios')
+  throw new Error(
+    'uso: candidatar.mjs formulario <id|url> | rascunho <id|url> | enviar <id|url> [--seco|--assistido] < respostas.json | esperar <id> [--minutos N] [--avisar] | conferir <id> enviada|nao-enviada | envios',
+  )
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

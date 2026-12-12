@@ -61,7 +61,10 @@ export function analisarAts(tex: string, demanda: Lacuna[]): AnaliseAts {
   const pedidoCoberto = presentes.reduce((soma, { vagas }) => soma + vagas, 0)
   const cobertura = pedidoTotal === 0 ? 1 : pedidoCoberto / pedidoTotal
 
-  const bullets = limpo.split(/\\(?:item|resumeItem)\b/).slice(1).map((trecho) => texParaTexto(trecho.split(/\\end\{/)[0]))
+  const bullets = limpo
+    .split(/\\(?:item|resumeItem)\b/)
+    .slice(1)
+    .map((trecho) => texParaTexto(trecho.split(/\\end\{/)[0]))
   const comNumero = bullets.filter((bullet) => /\d/.test(bullet)).length
   const parteComNumero = bullets.length === 0 ? 0 : comNumero / bullets.length
 
@@ -75,12 +78,54 @@ export function analisarAts(tex: string, demanda: Lacuna[]): AnaliseAts {
   ].filter((p): p is string => Boolean(p))
 
   const criterios: Criterio[] = [
-    { id: 'palavras', nome: 'Palavras que as vagas pedem', maximo: PESO.palavras, pontos: Math.round(PESO.palavras * cobertura), dica: lacunas.length === 0 ? 'Cobre tudo o que suas vagas pedem.' : `Faltam: ${lacunas.slice(0, 3).map((l) => l.palavra).join(', ')}. Só coloque o que for verdade.` },
-    { id: 'secoes', nome: 'Seções com nome padrão', maximo: PESO.secoes, pontos: Math.round((PESO.secoes * (SECOES.length - faltaSecao.length)) / SECOES.length), dica: faltaSecao.length === 0 ? 'Todas as seções foram achadas.' : `Crie a seção: ${faltaSecao.join(', ')}.` },
-    { id: 'resultados', nome: 'Resultados com número', maximo: PESO.resultados, pontos: Math.round(PESO.resultados * Math.min(1, parteComNumero / META_BULLETS_COM_NUMERO)), dica: bullets.length === 0 ? 'Use \\item para listar o que você fez.' : `${comNumero} de ${bullets.length} itens têm número. Mire em metade ou mais.` },
-    { id: 'contato', nome: 'Contato fácil de achar', maximo: PESO.contato, pontos: Math.round((PESO.contato * (contatos.length - faltaContato.length)) / contatos.length), dica: faltaContato.length === 0 ? 'E-mail, telefone e links no lugar.' : `Falta: ${faltaContato.join(', ')}.` },
-    { id: 'leitura', nome: 'Arquivo fácil de ler', maximo: PESO.leitura, pontos: Math.max(0, PESO.leitura - problemas.length * 4), dica: problemas.length === 0 ? 'Nada atrapalha a leitura.' : `Para melhorar: ${problemas.join('; ')}.` },
-    { id: 'tamanho', nome: 'Tamanho', maximo: PESO.tamanho, pontos: tamanhoBom ? PESO.tamanho : 0, dica: `${total} palavras. O bom fica entre ${PALAVRAS_MINIMAS} e ${PALAVRAS_MAXIMAS}.` },
+    {
+      id: 'palavras',
+      nome: 'Palavras que as vagas pedem',
+      maximo: PESO.palavras,
+      pontos: Math.round(PESO.palavras * cobertura),
+      dica:
+        lacunas.length === 0
+          ? 'Cobre tudo o que suas vagas pedem.'
+          : `Faltam: ${lacunas
+              .slice(0, 3)
+              .map((l) => l.palavra)
+              .join(', ')}. Só coloque o que for verdade.`,
+    },
+    {
+      id: 'secoes',
+      nome: 'Seções com nome padrão',
+      maximo: PESO.secoes,
+      pontos: Math.round((PESO.secoes * (SECOES.length - faltaSecao.length)) / SECOES.length),
+      dica: faltaSecao.length === 0 ? 'Todas as seções foram achadas.' : `Crie a seção: ${faltaSecao.join(', ')}.`,
+    },
+    {
+      id: 'resultados',
+      nome: 'Resultados com número',
+      maximo: PESO.resultados,
+      pontos: Math.round(PESO.resultados * Math.min(1, parteComNumero / META_BULLETS_COM_NUMERO)),
+      dica: bullets.length === 0 ? 'Use \\item para listar o que você fez.' : `${comNumero} de ${bullets.length} itens têm número. Mire em metade ou mais.`,
+    },
+    {
+      id: 'contato',
+      nome: 'Contato fácil de achar',
+      maximo: PESO.contato,
+      pontos: Math.round((PESO.contato * (contatos.length - faltaContato.length)) / contatos.length),
+      dica: faltaContato.length === 0 ? 'E-mail, telefone e links no lugar.' : `Falta: ${faltaContato.join(', ')}.`,
+    },
+    {
+      id: 'leitura',
+      nome: 'Arquivo fácil de ler',
+      maximo: PESO.leitura,
+      pontos: Math.max(0, PESO.leitura - problemas.length * 4),
+      dica: problemas.length === 0 ? 'Nada atrapalha a leitura.' : `Para melhorar: ${problemas.join('; ')}.`,
+    },
+    {
+      id: 'tamanho',
+      nome: 'Tamanho',
+      maximo: PESO.tamanho,
+      pontos: tamanhoBom ? PESO.tamanho : 0,
+      dica: `${total} palavras. O bom fica entre ${PALAVRAS_MINIMAS} e ${PALAVRAS_MAXIMAS}.`,
+    },
   ]
 
   return { nota: criterios.reduce((soma, c) => soma + c.pontos, 0), criterios, lacunas, presentes, vazio: false }

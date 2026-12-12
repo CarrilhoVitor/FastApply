@@ -26,7 +26,10 @@ export function caminho(data = hoje()) {
 export function acharVaga(id) {
   const pasta = join(DIR, 'dias')
   if (!existsSync(pasta)) return null
-  for (const f of readdirSync(pasta).filter((n) => n.endsWith('.json')).sort().reverse()) {
+  for (const f of readdirSync(pasta)
+    .filter((n) => n.endsWith('.json'))
+    .sort()
+    .reverse()) {
     const lista = JSON.parse(readFileSync(join(pasta, f), 'utf8'))
     const v = (Array.isArray(lista) ? lista : lista.vagas || []).find((x) => x.id === id)
     if (v) return v

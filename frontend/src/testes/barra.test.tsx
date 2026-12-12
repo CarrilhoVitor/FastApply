@@ -5,7 +5,12 @@ import { Barra } from '@/componentes/Barra'
 import { useAparencia } from '@/estado/aparencia'
 import { useLoja } from '@/estado/loja'
 
-const montar = () => render(<LazyMotion features={domMax} strict><Barra rota="hoje" /></LazyMotion>)
+const montar = () =>
+  render(
+    <LazyMotion features={domMax} strict>
+      <Barra rota="hoje" />
+    </LazyMotion>,
+  )
 const salvo = () => JSON.parse(localStorage.getItem('fastapply:aparencia') ?? '{}')
 
 beforeAll(() => {

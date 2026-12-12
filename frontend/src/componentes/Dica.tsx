@@ -25,7 +25,10 @@ export function Dica({ id, conteudo, desligada = false, className, classeDica, c
             initial={{ opacity: 0, x: -8, scale: 0.96 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: -4, transition: { duration: 0.1 } }}
-            className={cn('pointer-events-none absolute top-1/2 left-full z-40 ml-4 hidden origin-left -translate-y-1/2 rounded-xl border border-linha bg-cartao px-3 py-2 text-sm font-medium whitespace-nowrap text-tinta shadow-xl lg:block', classeDica)}
+            className={cn(
+              'pointer-events-none absolute top-1/2 left-full z-40 ml-4 hidden origin-left -translate-y-1/2 rounded-xl border border-linha bg-cartao px-3 py-2 text-sm font-medium whitespace-nowrap text-tinta shadow-xl lg:block',
+              classeDica,
+            )}
           >
             {conteudo}
           </m.div>
