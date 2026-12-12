@@ -102,7 +102,7 @@ export function Barra({ rota }: { rota: Rota }) {
       <a href="#hoje" aria-label="FastApply, ir para Hoje" className="mb-6 hidden items-center gap-2.5 overflow-hidden px-1.5 pt-1 text-xl font-bold tracking-tight lg:flex">
         <svg viewBox="0 0 120 120" className="size-8 shrink-0" aria-hidden>
           <rect width="120" height="120" rx="36" fill="var(--marca)" />
-          <path d="M66 20L30 68h24l-6 32 42-50H64z" fill="var(--noite)" />
+          <path d="M66 20L30 68h24l-6 32 42-50H64z" fill="var(--sol)" />
         </svg>
         <span className={cn('transition-opacity', recolhida && 'opacity-0')}>FastApply</span>
       </a>

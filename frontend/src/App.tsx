@@ -37,7 +37,7 @@ export function App() {
         <div className={cn('grid h-full grid-rows-[auto_minmax(0,1fr)_auto] transition-[grid-template-columns] duration-300 ease-out motion-reduce:transition-none lg:grid-rows-[auto_minmax(0,1fr)]', recolhida ? 'lg:grid-cols-[77px_minmax(0,1fr)]' : 'lg:grid-cols-[232px_minmax(0,1fr)]')}>
           <Barra rota={rota} />
           <Topo />
-          <main ref={rolagem} className="min-w-0 overflow-x-hidden overflow-y-auto lg:col-start-2">
+          <main ref={rolagem} className="relative min-w-0 overflow-x-hidden overflow-y-auto lg:col-start-2">
             <AnimatePresence mode="wait" initial={false}>
               <m.div key={rota} className="h-full" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}>
                 <Suspense fallback={null}>

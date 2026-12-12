@@ -6,6 +6,12 @@ const pagina = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'
 const links = [...pagina.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((link) => link.getAttribute('href') ?? '')
 
 describe('ícones do site', () => {
+  it('o logo usa o azul e o amarelo da paleta', () => {
+    const logo = readFileSync(join(PUBLICO, 'assets', 'logo.svg'), 'utf8')
+    const paleta = readFileSync('src/index.css', 'utf8')
+    for (const cor of ['marca', 'sol']) expect(logo).toContain(`fill="${new RegExp(`--${cor}: (#\\w+)`).exec(paleta)?.[1]}"`)
+  })
+
   it('a página aponta para arquivos que existem', () => {
     expect(links).toHaveLength(4)
     for (const href of links) expect(existsSync(join(PUBLICO, href)), href).toBe(true)
