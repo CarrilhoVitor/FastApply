@@ -189,7 +189,7 @@ Preencham com o usuário do GitHub.
 | Squad | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | **IA** | [@lucasmarujo](https://github.com/lucasmarujo) | [@AmrmDev](https://github.com/AmrmDev) | _a definir_ | _a definir_ |
-| **Backend** | [@MauricioAraujo1](https://github.com/MauricioAraujo1) | [@LucasTrombiniBatista](https://github.com/LucasTrombiniBatista) (também ajuda no DevOps) | _a definir_ | _a definir_ |
+| **Backend** | [@MauricioAraujo1](https://github.com/MauricioAraujo1) | [@LucasTrombiniBatista](https://github.com/LucasTrombiniBatista) (também ajuda no DevOps) | [@otaviosrb](https://github.com/otaviosrb) | _a definir_ |
 | **Frontend** | [@willradoux](https://github.com/willradoux) | _a definir_ | _a definir_ | _a definir_ |
 
 ### Quando a tarefa cruza squads
@@ -376,7 +376,7 @@ Nada aqui está decidido. A recomendação é só um ponto de partida para a con
 
 | Assunto | 🟡 Recomendação | Quem decide |
 |---|---|---|
-| **Quem completa os squads** | 🟡 Começar pelo Backend, que destrava o portal e o robô. Faltam 2 pessoas em IA, 2 em Backend e 3 em Frontend | Os três squads |
+| **Quem completa os squads** | 🟡 Começar pelo Backend, que destrava o portal e o robô. Faltam 2 pessoas em IA, 1 em Backend e 3 em Frontend | Os três squads |
 | **Banco de dados** | 🟡 PostgreSQL: os dados são bem ligados entre si (pessoa, vaga, candidatura, contato) | Backend |
 | **Formato da API** | 🟡 REST descrito em OpenAPI: o portal em TypeScript pode gerar os tipos a partir do contrato | Backend, com o Frontend |
 | **Como achar o recrutador** | 🟡 Usar só o contato publicado na própria vaga ou no site da empresa. Nunca adivinhar e-mail | IA |
