@@ -22,7 +22,7 @@ O FastApply faz essa parte. Ele **acha vagas, adapta o currículo para cada uma,
 
 **Para quem é:** 🟡 pessoas de tecnologia no Brasil que procuram vaga remota, aqui ou fora.
 
-**Modelo:** o FastApply é **open source** e não tem fins lucrativos. Qualquer pessoa pode usar, estudar e contribuir.
+**Modelo:** o FastApply é **open source**, com [licença MIT](LICENSE), e não tem fins lucrativos. Qualquer pessoa pode usar, estudar e contribuir.
 
 ### Princípios
 
@@ -51,7 +51,7 @@ flowchart LR
 | **Busca** | Vagas do LinkedIn, da Gupy e de sites de carreira (Ashby, Greenhouse, Lever e outros) | Funciona na linha de comando |
 | **Currículo camaleão** | Um PDF por vaga, gerado do currículo em LaTeX e conferido contra os fatos | Funciona na linha de comando |
 | **Candidatura** | Formulário preenchido e enviado, sem envio repetido | Funciona na linha de comando, em parte das plataformas |
-| **Contato com o recrutador** | Mensagem ou e-mail sobre a vaga, com o currículo camaleão em PDF | Não começou |
+| **Contato com o recrutador** | E-mail sobre a vaga, com o currículo camaleão em PDF | Não começou |
 | **Portal** | Candidaturas, fila do robô, agenda, análises e nota de ATS | Protótipo com dados de exemplo |
 | **Mentor** | Gaps do currículo e o que estudar primeiro | Simulado, com respostas prontas |
 | **API** | Contas, dados e a ligação entre portal e robô | Não começou |
@@ -61,7 +61,7 @@ flowchart LR
 
 ### Contato com o recrutador
 
-Só preencher o formulário deixa a pessoa no meio de centenas de currículos. Por isso, a automação também **manda uma mensagem ou um e-mail para o recrutador da vaga**.
+Só preencher o formulário deixa a pessoa no meio de centenas de currículos. Por isso, a automação também **manda um e-mail para o recrutador da vaga**.
 
 Todo contato leva:
 
@@ -70,7 +70,7 @@ Todo contato leva:
 - **Tom educado e formal:** saudação, texto curto, agradecimento e despedida. Sem gíria, sem emoji e sem cobrança.
 - **O currículo camaleão em PDF:** em anexo, o mesmo que foi feito para aquela vaga.
 
-**A mensagem sai direto**, sem a pessoa aprovar cada uma. Por isso, o robô confere o texto antes de enviar. Se algo estiver errado, ele não envia e registra o motivo.
+**O e-mail sai direto**, sem a pessoa aprovar cada uma. Por isso, o robô confere o texto antes de enviar. Se algo estiver errado, ele não envia e registra o motivo.
 
 🟡 Regras propostas:
 
@@ -79,9 +79,16 @@ Todo contato leva:
 | Um contato por vaga, sem repetir | Insistir parece spam e queima a pessoa |
 | Texto próprio para cada vaga | Mensagem copiada não mostra interesse |
 | Só o que está no currículo da pessoa | O recrutador vai perguntar na entrevista |
-| Teto diário de mensagens | Protege a conta e o e-mail da pessoa |
+| Teto diário de e-mails | Evita que o endereço da pessoa caia em spam |
 | Tudo registrado no portal | A pessoa sabe o que foi dito em nome dela |
 | Sem recrutador identificado, sem contato | Melhor não enviar do que enviar para a pessoa errada |
+
+#### Depois: mensagem no LinkedIn
+
+A primeira versão fala com o recrutador **só por e-mail**. A mensagem no LinkedIn fica para a fase seguinte.
+
+> [!WARNING]
+> Mensagem automática no LinkedIn pode levar a **limite, suspensão ou bloqueio da conta da pessoa**. Antes de começar essa fase, o time precisa avaliar o risco, e a pessoa precisa ser avisada e ligar a opção por conta própria.
 
 ## Stacks
 
@@ -108,7 +115,7 @@ flowchart TB
   API --> DB[(Banco de dados)]
   API <--> R[Robô<br/>Node.js]
   R --> V[LinkedIn, Gupy e sites de carreira]
-  R --> M[Recrutador<br/>e-mail ou mensagem]
+  R --> M[Recrutador<br/>por e-mail]
 ```
 
 **O robô roda na máquina da pessoa.** A API manda as tarefas e recebe os resultados.
@@ -196,7 +203,7 @@ Preencham com o usuário do GitHub.
 Toda tarefa é uma **issue** do repositório. O **GitHub Project** vai mostrar essas issues em um quadro kanban.
 
 > [!IMPORTANT]
-> O quadro **ainda não foi criado**. Até lá, acompanhe as tarefas pela lista de [issues](https://github.com/lucasmarujo/FastApply/issues).
+> O quadro **ainda não foi criado**. Veja [como criar o quadro](#como-criar-o-quadro). Até lá, acompanhe as tarefas pela lista de [issues](https://github.com/lucasmarujo/FastApply/issues).
 
 🟡 Colunas propostas:
 
@@ -223,6 +230,57 @@ flowchart LR
 3. **Assuma:** coloque seu nome e mova para Em andamento. 🟡 Uma tarefa por pessoa de cada vez.
 4. **Faça e teste.** Rode os testes da pasta em que mexeu.
 5. **Entregue.** Push direto na `main` ou PR com a label do squad e 2 aprovações. Escreva `Closes #12` (com o número da issue) no commit ou no PR para ela fechar sozinha.
+
+### Como criar o quadro
+
+Quem faz: o dono do repositório, uma vez só. Rode no **Git Bash**, com o `gh` instalado.
+
+**1. Libere o acesso.** O comando pede aprovação no navegador:
+
+```sh
+gh auth refresh -h github.com -s project
+```
+
+**2. Crie o quadro, ligue ao repositório e crie os campos:**
+
+```sh
+DONO=lucasmarujo
+N=$(gh project create --owner $DONO --title "FastApply" --format json --jq .number)
+
+gh project link $N --owner $DONO --repo FastApply
+
+gh project field-create $N --owner $DONO --name "Squad" --data-type SINGLE_SELECT --single-select-options "IA,Backend,Frontend"
+gh project field-create $N --owner $DONO --name "Prioridade" --data-type SINGLE_SELECT --single-select-options "P0,P1,P2,P3"
+gh project field-create $N --owner $DONO --name "Tamanho" --data-type SINGLE_SELECT --single-select-options "P,M,G"
+```
+
+**3. Troque as colunas.** Elas são as opções do campo `Status`, que já vem no quadro:
+
+```sh
+STATUS=$(gh project field-list $N --owner $DONO --format json --jq '.fields[] | select(.name == "Status") | .id')
+
+gh api graphql -f campo="$STATUS" -f query='
+mutation($campo: ID!) {
+  updateProjectV2Field(input: {
+    fieldId: $campo
+    singleSelectOptions: [
+      {name: "Backlog", color: GRAY, description: "Ideia ou problema ainda sem detalhe"}
+      {name: "Pronta", color: BLUE, description: "Dá para começar sem perguntar nada"}
+      {name: "Em andamento", color: YELLOW, description: "Alguém assumiu e está fazendo"}
+      {name: "Em revisão", color: PURPLE, description: "Pronto, com outra pessoa conferindo"}
+      {name: "Concluída", color: GREEN, description: "Está na main e funcionando"}
+    ]
+  }) { projectV2Field { ... on ProjectV2SingleSelectField { name } } }
+}'
+```
+
+**4. Abra e mude para kanban.** Na página do quadro, abra o menu da aba e escolha o layout **Board**:
+
+```sh
+gh project view $N --owner $DONO --web
+```
+
+Depois, apague esta seção e o aviso de que o quadro não existe.
 
 ### Modelo do card
 
@@ -280,7 +338,7 @@ Hoje a automação só preenche o formulário. A pessoa fica no meio de muitos c
 
 **Dependências**
 
-Decidir de onde sai o e-mail: da conta da pessoa ou de um endereço nosso.
+Decidir de onde sai o e-mail e como achar o recrutador. Veja [Em aberto](#em-aberto).
 
 </details>
 
@@ -291,8 +349,8 @@ Decidir de onde sai o e-mail: da conta da pessoa ou de um endereço nosso.
 | Fase | Objetivo | IA | Backend | Frontend |
 |---|---|---|---|---|
 | **1. Base** | Dados reais no portal | Tirar do robô o que é fixo de uma pessoa só | API em Go, contas e candidaturas | Trocar os dados de exemplo pela API |
-| **2. Robô ligado** | Portal comanda o robô | Robô recebe tarefas, devolve o resultado e fala com o recrutador | Fila, limites e histórico, com os contatos feitos | Fila e estado do robô ao vivo, com as mensagens enviadas |
-| **3. MCP** | FastApply dentro do assistente | Definir e avaliar as ferramentas | Servidor MCP em Go | Tela para conectar e desconectar |
+| **2. Robô ligado** | Portal comanda o robô | Robô recebe tarefas, devolve o resultado e manda e-mail ao recrutador | Fila, limites e histórico, com os contatos feitos | Fila e estado do robô ao vivo, com os e-mails enviados |
+| **3. MCP** | FastApply dentro do assistente | Definir e avaliar as ferramentas. Avaliar a mensagem no LinkedIn | Servidor MCP em Go | Tela para conectar e desconectar |
 | **4. Inteligência** | Aprender com as respostas | Mentor de verdade e nota melhor | Dados para análise | Análises e recomendações |
 
 ### Como saber se está dando certo
@@ -308,13 +366,18 @@ Também vale olhar a taxa de resposta por plataforma, o tempo até a primeira re
 | **API e MCPs** | Go |
 | **Onde o robô roda** | Na máquina da pessoa |
 | **Login das plataformas** | Cookie ou token JWT, guardado com criptografia |
-| **Mensagem ao recrutador** | Sai direto, sem aprovação, em tom educado e formal |
+| **Contato com o recrutador** | Começa só por e-mail, que sai direto, sem aprovação, em tom educado e formal |
 | **Modelo do produto** | Open source, sem fins lucrativos |
+| **Licença** | MIT |
 
-## Ainda falta decidir
+## Em aberto
 
-- [ ] Quem ocupa as vagas que faltam nos squads
-- [ ] Banco de dados e formato da API
-- [ ] Como achar o recrutador de cada vaga e o contato dele
-- [ ] De onde sai o e-mail: da conta da pessoa ou de um endereço nosso
-- [ ] Qual licença open source usar
+Nada aqui está decidido. A recomendação é só um ponto de partida para a conversa.
+
+| Assunto | 🟡 Recomendação | Quem decide |
+|---|---|---|
+| **Quem completa os squads** | 🟡 Começar pelo Backend, que destrava o portal e o robô. Faltam 2 pessoas em IA, 2 em Backend e 3 em Frontend | Os três squads |
+| **Banco de dados** | 🟡 PostgreSQL: os dados são bem ligados entre si (pessoa, vaga, candidatura, contato) | Backend |
+| **Formato da API** | 🟡 REST descrito em OpenAPI: o portal em TypeScript pode gerar os tipos a partir do contrato | Backend, com o Frontend |
+| **Como achar o recrutador** | 🟡 Usar só o contato publicado na própria vaga ou no site da empresa. Nunca adivinhar e-mail | IA |
+| **De onde sai o e-mail** | 🟡 Da conta da própria pessoa, com a permissão dela: a resposta chega direto para ela | Backend, com o IA |

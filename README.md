@@ -10,6 +10,7 @@
 <img src="https://img.shields.io/badge/Go-111111?style=flat-square&logo=go&logoColor=00A9D5" alt="Go" />
 <img src="https://img.shields.io/badge/Node.js%2022%2B-111111?style=flat-square&logo=nodedotjs&logoColor=00A9D5" alt="Node.js 22 ou mais novo" />
 <img src="https://img.shields.io/badge/LaTeX-111111?style=flat-square&logo=latex&logoColor=00A9D5" alt="LaTeX" />
+<a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-FFCE00?style=flat-square&labelColor=111111" alt="Licença MIT" /></a>
 
 **[O produto e os times](PRODUTO.md)** · **[Como rodar](#como-rodar)** · **[Como contribuir](#como-contribuir)** · **[Issues](https://github.com/lucasmarujo/FastApply/issues)**
 
@@ -19,7 +20,7 @@
 
 O FastApply cuida da parte repetitiva de procurar emprego. Ele acha vagas remotas, adapta o currículo para cada uma **sem inventar nada**, envia a candidatura e mostra o andamento num portal.
 
-**Vem aí:** a automação também vai mandar mensagem ou e-mail para o recrutador, mostrando interesse na vaga e com o currículo adaptado em PDF.
+**Vem aí:** a automação também vai mandar um e-mail para o recrutador, mostrando interesse na vaga e com o currículo adaptado em PDF.
 
 <table>
   <tr>
@@ -86,7 +87,7 @@ Ele precisa de mais coisas instaladas: navegador, compilador de LaTeX e um agent
 
 ## Como contribuir
 
-O trabalho é dividido em 3 squads de 4 pessoas. As tarefas são [issues](https://github.com/lucasmarujo/FastApply/issues), que vão aparecer em um quadro kanban no GitHub Projects (o quadro ainda precisa ser criado).
+O trabalho é dividido em 3 squads de 4 pessoas. As tarefas são [issues](https://github.com/lucasmarujo/FastApply/issues), que vão aparecer em um quadro kanban no GitHub Projects (o quadro [ainda precisa ser criado](PRODUTO.md#como-criar-o-quadro)).
 
 | Squad | Label | Cuida de |
 |---|---|---|
@@ -99,6 +100,10 @@ O trabalho é dividido em 3 squads de 4 pessoas. As tarefas são [issues](https:
 3. Faça push direto na `main`, se for contribuidor, ou abra um PR com a label do squad e espere **2 aprovações**. Isso é um combinado do time: o GitHub não bloqueia.
 
 O passo a passo completo está em [Fluxo de trabalho](PRODUTO.md#fluxo-de-trabalho).
+
+## Licença
+
+O FastApply é open source, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar, mantendo o aviso de autoria. Código de terceiros dentro do projeto mantém a licença e o autor originais.
 
 ## Créditos
 
