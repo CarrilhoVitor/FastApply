@@ -13,11 +13,12 @@ O que é o FastApply, com o que ele é feito e quem cuida de cada parte.
 > [!NOTE]
 > Itens marcados com 🟡 são **propostas**: valem como ponto de partida, mas o time ainda precisa confirmar. O resto já está decidido ou já existe no repositório.
 
+
 ## A ideia
 
 Procurar emprego virou trabalho repetitivo: achar a vaga, ajustar o currículo, preencher o mesmo formulário e anotar tudo numa planilha.
 
-O FastApply faz essa parte. Ele **acha vagas remotas, adapta o currículo para cada uma, envia a candidatura e mostra o andamento num portal**. A pessoa fica com o que só ela pode fazer: conversar, se preparar e escolher.
+O FastApply faz essa parte. Ele **acha vagas, adapta o currículo para cada uma, envia a candidatura e mostra o andamento num portal**. A pessoa fica com o que só ela pode fazer: conversar, se preparar e escolher.
 
 **Para quem é:** 🟡 pessoas de tecnologia no Brasil que procuram vaga remota, aqui ou fora.
 
@@ -25,7 +26,6 @@ O FastApply faz essa parte. Ele **acha vagas remotas, adapta o currículo para c
 
 | Princípio | Na prática |
 |---|---|
-| **Nunca inventar** | O currículo muda de ênfase, não de verdade. Toda experiência e todo número precisam existir nos fatos da pessoa. |
 | **A pessoa no controle** | Dá para ver o que foi enviado, pausar o robô e mudar os limites. |
 | **Qualidade antes de volume** | Vaga com pouca aderência não vale o envio. |
 | **Respeitar limites** | LinkedIn e Gupy têm teto diário de envios, para proteger a conta. Captcha quem resolve é a pessoa. |
@@ -146,7 +146,10 @@ Preencham com o usuário do GitHub.
 
 ## Fluxo de trabalho
 
-Toda tarefa é uma **issue** do repositório. O **GitHub Project** mostra essas issues em um quadro kanban.
+Toda tarefa é uma **issue** do repositório. O **GitHub Project** vai mostrar essas issues em um quadro kanban.
+
+> [!IMPORTANT]
+> O quadro **ainda não foi criado**. Até lá, acompanhe as tarefas pela lista de [issues](https://github.com/lucasmarujo/FastApply/issues).
 
 🟡 Colunas propostas:
 
