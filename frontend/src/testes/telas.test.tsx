@@ -4,6 +4,7 @@ import { domMax, LazyMotion } from 'motion/react'
 import { useLoja } from '@/estado/loja'
 import { Lista } from '@/componentes/Lista'
 import { FormularioNova } from '@/componentes/FormularioNova'
+import Fila from '@/telas/Fila'
 import Mentor from '@/telas/Mentor'
 import Perfil from '@/telas/Perfil'
 
@@ -42,6 +43,11 @@ describe('loja', () => {
 })
 
 describe('telas', () => {
+  it('a fila mostra todas as próximas vagas sem rolagem própria', () => {
+    const { container } = montar(<Fila />)
+    expect(container.querySelectorAll('ol > li')).toHaveLength(inicial.fila.length - 1)
+    expect(container.querySelector('[class*="overflow-y"]')).toBeNull()
+  })
   it('a nota muda com o currículo e o perfil é salvo', async () => {
     montar(<Perfil />)
     const campo = screen.getByLabelText('Currículo em LaTeX')

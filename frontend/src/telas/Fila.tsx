@@ -75,7 +75,7 @@ export default function Fila() {
             if (e.key === 'ArrowRight') decidir('enviar')
             if (e.key === 'ArrowLeft') decidir('pular')
           }}
-          className="rounded-[32px]"
+          className="rounded-[32px] lg:self-start lg:[@media(min-height:720px)]:sticky lg:[@media(min-height:720px)]:top-4"
         >
           <div className="relative mb-16 h-[450px]">
             <AnimatePresence custom={destino}>
@@ -111,7 +111,7 @@ export default function Fila() {
           {fila.length > 1 && (
             <section className="cartao p-6">
               <h2 className="mb-3 text-xl font-bold">Próximas {fila.length - 1}</h2>
-              <ol className="max-h-[420px] overflow-x-hidden overflow-y-auto">
+              <ol>
                 {fila.slice(1).map((v) => (
                   <m.li key={v.id} layout="position" className="flex items-center gap-3 py-2">
                     <LogoEmpresa nome={v.empresa} />
