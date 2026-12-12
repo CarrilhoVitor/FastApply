@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="88" alt="Logo do FastApply" />
+<img src="frontend/public/assets/logo.svg" width="88" alt="Logo do FastApply" />
 
 # O produto e os times
 

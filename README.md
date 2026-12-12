@@ -16,34 +16,20 @@
 
 </div>
 
-## <img src="docs/assets/logo.svg" width="24" align="center" alt="" /> O que é
+## <img src="frontend/public/assets/logo.svg" width="24" align="center" alt="" /> O que é
 
 O FastApply cuida da parte repetitiva de procurar emprego. Ele acha vagas remotas, adapta o currículo para cada uma **sem inventar nada**, envia a candidatura e mostra o andamento num portal.
 
 **Vem aí:** a automação também vai mandar um e-mail para o recrutador, mostrando interesse na vaga e com o currículo adaptado em PDF.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/candidaturas-dark.png" /><img src="docs/assets/candidaturas-light.png" alt="Quadro de candidaturas por etapa" /></picture>
-      <br /><strong>Candidaturas</strong><br />Cada vaga na sua etapa, da enviada à oferta.
-    </td>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/fila-dark.png" /><img src="docs/assets/fila-light.png" alt="Fila do robô com a próxima vaga" /></picture>
-      <br /><strong>Fila do robô</strong><br />O que vai ser enviado e o que parou no captcha.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/analises-dark.png" /><img src="docs/assets/analises-light.png" alt="Análises com taxa de resposta por plataforma" /></picture>
-      <br /><strong>Análises</strong><br />Onde mais respondem e quais vagas valem o envio.
-    </td>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/perfil-dark.png" /><img src="docs/assets/perfil-light.png" alt="Perfil com currículo em LaTeX e nota de ATS" /></picture>
-      <br /><strong>Perfil</strong><br />Currículo em LaTeX com nota de ATS na hora.
-    </td>
-  </tr>
-</table>
+**[Veja o portal no ar](https://fastapply-three.vercel.app)**
+
+| Tela | O que mostra |
+|---|---|
+| [Candidaturas](https://fastapply-three.vercel.app/#candidaturas) | Cada vaga na sua etapa, da enviada à oferta |
+| [Fila do robô](https://fastapply-three.vercel.app/#fila) | O que vai ser enviado e o que parou no captcha |
+| [Análises](https://fastapply-three.vercel.app/#analises) | Onde mais respondem e quais vagas valem o envio |
+| [Perfil](https://fastapply-three.vercel.app/#perfil) | Currículo em LaTeX com nota de ATS na hora |
 
 > [!IMPORTANT]
 > O projeto está em construção. O portal é um protótipo com **dados de exemplo** e ainda não conversa com o robô. Nele, o robô, o Google Agenda e o Mentor IA são simulados.
