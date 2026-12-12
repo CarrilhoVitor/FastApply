@@ -22,6 +22,8 @@ O FastApply faz essa parte. Ele **acha vagas, adapta o currículo para cada uma,
 
 **Para quem é:** 🟡 pessoas de tecnologia no Brasil que procuram vaga remota, aqui ou fora.
 
+**Modelo:** o FastApply é **open source** e não tem fins lucrativos. Qualquer pessoa pode usar, estudar e contribuir.
+
 ### Princípios
 
 | Princípio | Na prática |
@@ -65,7 +67,10 @@ Todo contato leva:
 
 - **Muito interesse na vaga:** cita o cargo e a empresa e diz por que a pessoa quer aquela vaga.
 - **Por que ela combina:** um ou dois pontos do currículo que respondem ao que a vaga pede.
+- **Tom educado e formal:** saudação, texto curto, agradecimento e despedida. Sem gíria, sem emoji e sem cobrança.
 - **O currículo camaleão em PDF:** em anexo, o mesmo que foi feito para aquela vaga.
+
+**A mensagem sai direto**, sem a pessoa aprovar cada uma. Por isso, o robô confere o texto antes de enviar. Se algo estiver errado, ele não envia e registra o motivo.
 
 🟡 Regras propostas:
 
@@ -106,9 +111,27 @@ flowchart TB
   R --> M[Recrutador<br/>e-mail ou mensagem]
 ```
 
+**O robô roda na máquina da pessoa.** A API manda as tarefas e recebe os resultados.
+
 Este é o desenho alvo. Hoje o portal e o robô ainda não conversam.
 
 A regra que segura o desenho: **tudo passa pela API**. Portal e MCP não acessam o banco direto. Assim, permissão e limite ficam num lugar só.
+
+### Login e segurança
+
+O login nas plataformas fica guardado como **sessão (cookie ou token JWT), sempre com criptografia**.
+
+🟡 Regras propostas:
+
+| Regra | Na prática |
+|---|---|
+| Senha nunca é guardada | A pessoa entra no site uma vez e o robô usa só a sessão |
+| A sessão da plataforma fica na máquina da pessoa | LinkedIn, Gupy e e-mail não passam pelo nosso servidor |
+| Criptografia forte, com a chave separada | AES-256-GCM, com a chave no cofre do sistema operacional |
+| Sessão vence e pode ser apagada | A pessoa desconecta quando quiser, e o robô pede um novo login |
+| Nada de sessão em log, git ou mensagem de erro | Vale para cookie, token e chave |
+
+> Um JWT comum é **assinado, não criptografado**: quem pega o token consegue ler o que tem dentro. Por isso ele também precisa ser criptografado ao ser guardado.
 
 ## O MCP do FastApply
 
@@ -244,12 +267,13 @@ Hoje a automação só preenche o formulário. A pessoa fica no meio de muitos c
 
 **Escopo**
 
-- **Entra:** escrever o texto, anexar o PDF, enviar e registrar o envio.
+- **Entra:** escrever o texto em tom educado e formal, conferir, anexar o PDF, enviar direto e registrar o envio.
 - **Não entra:** mensagem pelo LinkedIn e resposta automática ao recrutador.
 
 **Critérios de aceite**
 
 - [ ] **Caminho feliz:** dado que a candidatura foi enviada e o e-mail do recrutador é conhecido, quando o robô faz o contato, então o e-mail cita o cargo e a empresa e leva o currículo camaleão daquela vaga em PDF.
+- [ ] **Tom:** dado que o texto foi escrito, quando o robô confere, então ele tem saudação, agradecimento e despedida, sem gíria nem emoji. Se não passar, não é enviado.
 - [ ] **Sem repetir:** dado que o recrutador já recebeu um e-mail sobre a vaga, quando o robô roda de novo, então nada é enviado.
 - [ ] **Sem contato:** dado que não há e-mail do recrutador, quando o robô chega nessa etapa, então ele pula o contato e registra o motivo.
 - [ ] **Erro:** dado que o PDF não foi gerado, quando o robô tenta enviar, então o e-mail não sai e a falha fica registrada.
@@ -277,13 +301,20 @@ Decidir de onde sai o e-mail: da conta da pessoa ou de um endereço nosso.
 
 Também vale olhar a taxa de resposta por plataforma, o tempo até a primeira resposta e os envios que falharam.
 
+## Já decidido
+
+| Assunto | Decisão |
+|---|---|
+| **API e MCPs** | Go |
+| **Onde o robô roda** | Na máquina da pessoa |
+| **Login das plataformas** | Cookie ou token JWT, guardado com criptografia |
+| **Mensagem ao recrutador** | Sai direto, sem aprovação, em tom educado e formal |
+| **Modelo do produto** | Open source, sem fins lucrativos |
+
 ## Ainda falta decidir
 
-- [ ] Quem entra em cada squad
+- [ ] Quem ocupa as vagas que faltam nos squads
 - [ ] Banco de dados e formato da API
-- [ ] Onde o robô roda: na máquina da pessoa ou no nosso servidor
 - [ ] Como achar o recrutador de cada vaga e o contato dele
 - [ ] De onde sai o e-mail: da conta da pessoa ou de um endereço nosso
-- [ ] Se a pessoa aprova cada mensagem antes do envio ou se sai direto
-- [ ] Como guardar o login das plataformas com segurança
-- [ ] Como o produto ganha dinheiro
+- [ ] Qual licença open source usar
