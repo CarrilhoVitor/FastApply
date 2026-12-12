@@ -87,7 +87,7 @@ Ele precisa de mais coisas instaladas: navegador, compilador de LaTeX e um agent
 
 ## Como contribuir
 
-O trabalho é dividido em 3 squads de 4 pessoas. As tarefas são [issues](https://github.com/lucasmarujo/FastApply/issues), que vão aparecer em um quadro kanban no GitHub Projects (o quadro [ainda precisa ser criado](PRODUTO.md#como-criar-o-quadro)).
+O trabalho é dividido em 3 squads de 4 pessoas. As tarefas são [issues](https://github.com/lucasmarujo/FastApply/issues), acompanhadas no [quadro kanban](https://github.com/users/lucasmarujo/projects/3).
 
 | Squad | Label | Cuida de |
 |---|---|---|

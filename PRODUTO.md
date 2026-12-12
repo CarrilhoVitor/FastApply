@@ -200,12 +200,9 @@ Preencham com o usuário do GitHub.
 
 ## Fluxo de trabalho
 
-Toda tarefa é uma **issue** do repositório. O **GitHub Project** vai mostrar essas issues em um quadro kanban.
+Toda tarefa é uma **issue** do repositório. O [**quadro do FastApply**](https://github.com/users/lucasmarujo/projects/3) mostra essas issues em um kanban, com os campos squad, prioridade e tamanho.
 
-> [!IMPORTANT]
-> O quadro **ainda não foi criado**. Veja [como criar o quadro](#como-criar-o-quadro). Até lá, acompanhe as tarefas pela lista de [issues](https://github.com/lucasmarujo/FastApply/issues).
-
-🟡 Colunas propostas:
+Colunas:
 
 ```mermaid
 flowchart LR
@@ -230,57 +227,6 @@ flowchart LR
 3. **Assuma:** coloque seu nome e mova para Em andamento. 🟡 Uma tarefa por pessoa de cada vez.
 4. **Faça e teste.** Rode os testes da pasta em que mexeu.
 5. **Entregue.** Push direto na `main` ou PR com a label do squad e 2 aprovações. Escreva `Closes #12` (com o número da issue) no commit ou no PR para ela fechar sozinha.
-
-### Como criar o quadro
-
-Quem faz: o dono do repositório, uma vez só. Rode no **Git Bash**, com o `gh` instalado.
-
-**1. Libere o acesso.** O comando pede aprovação no navegador:
-
-```sh
-gh auth refresh -h github.com -s project
-```
-
-**2. Crie o quadro, ligue ao repositório e crie os campos:**
-
-```sh
-DONO=lucasmarujo
-N=$(gh project create --owner $DONO --title "FastApply" --format json --jq .number)
-
-gh project link $N --owner $DONO --repo FastApply
-
-gh project field-create $N --owner $DONO --name "Squad" --data-type SINGLE_SELECT --single-select-options "IA,Backend,Frontend"
-gh project field-create $N --owner $DONO --name "Prioridade" --data-type SINGLE_SELECT --single-select-options "P0,P1,P2,P3"
-gh project field-create $N --owner $DONO --name "Tamanho" --data-type SINGLE_SELECT --single-select-options "P,M,G"
-```
-
-**3. Troque as colunas.** Elas são as opções do campo `Status`, que já vem no quadro:
-
-```sh
-STATUS=$(gh project field-list $N --owner $DONO --format json --jq '.fields[] | select(.name == "Status") | .id')
-
-gh api graphql -f campo="$STATUS" -f query='
-mutation($campo: ID!) {
-  updateProjectV2Field(input: {
-    fieldId: $campo
-    singleSelectOptions: [
-      {name: "Backlog", color: GRAY, description: "Ideia ou problema ainda sem detalhe"}
-      {name: "Pronta", color: BLUE, description: "Dá para começar sem perguntar nada"}
-      {name: "Em andamento", color: YELLOW, description: "Alguém assumiu e está fazendo"}
-      {name: "Em revisão", color: PURPLE, description: "Pronto, com outra pessoa conferindo"}
-      {name: "Concluída", color: GREEN, description: "Está na main e funcionando"}
-    ]
-  }) { projectV2Field { ... on ProjectV2SingleSelectField { name } } }
-}'
-```
-
-**4. Abra e mude para kanban.** Na página do quadro, abra o menu da aba e escolha o layout **Board**:
-
-```sh
-gh project view $N --owner $DONO --web
-```
-
-Depois, apague esta seção e o aviso de que o quadro não existe.
 
 ### Modelo do card
 
